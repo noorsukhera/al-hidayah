@@ -1,0 +1,6 @@
+{
+  "name": "Al-Noor Quran",
+  "description": "Complete Quran Pak reading with English and Urdu translations, full-Surah and ayah-by-ayah MP3 audio in multiple Qari voices, and a comprehensive Islamic Topics index.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

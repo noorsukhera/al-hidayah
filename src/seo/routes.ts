@@ -9,7 +9,8 @@ import type { LearnTab } from '../components/LearnTafsirView';
 import type { CalculatorTab } from '../components/CalculatorsView';
 
 export const DEFAULT_SITE_URL =
-  'https://ais-pre-j3iexcn4wijny3i663mt3k-1015258496005.asia-southeast1.run.app';
+  'https://al-hidayah-one.vercel.app';
+
 
 export function slugify(input: string): string {
   return input

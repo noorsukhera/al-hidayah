@@ -108,8 +108,11 @@ export function getFullSurahFallbackUrl(qari: Qari, surahNumber: number): string
   return `${qari.fallbackSurahBase}${padSurahNumber(surahNumber)}.mp3`;
 }
 
+const AYAH_64_EDITIONS = new Set(['ar.abdurrahmaansudais', 'ar.abdulbasitmurattal']);
+
 export function getAyahMp3Url(qari: Qari, globalAyahNumber: number): string {
-  return `https://cdn.islamic.network/quran/audio/128/${qari.ayahAudioEdition}/${globalAyahNumber}.mp3`;
+  const bitrate = AYAH_64_EDITIONS.has(qari.ayahAudioEdition) ? '64' : '128';
+  return `https://cdn.islamic.network/quran/audio/${bitrate}/${qari.ayahAudioEdition}/${globalAyahNumber}.mp3`;
 }
 
 export const SURAHS: SurahMeta[] = [

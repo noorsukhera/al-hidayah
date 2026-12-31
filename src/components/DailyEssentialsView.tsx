@@ -37,16 +37,6 @@ function formatAudioTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function findUrduVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return (
-    voices.find((v) => v.lang.toLowerCase() === 'ur-pk') ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('ur')) ||
-    null
-  );
-}
-
 export type EssentialsTab = 'duas' | 'names' | 'tasbih' | 'zakat' | 'prayer';
 
 interface DailyEssentialsViewProps {
@@ -174,7 +164,6 @@ export function DailyEssentialsView({
   const [autoScrollNames, setAutoScrollNames] = useState(true);
   const [showUrduText, setShowUrduText] = useState(true);
   const [urduAudioEnabled, setUrduAudioEnabled] = useState(false);
-  const [hasUrduVoice, setHasUrduVoice] = useState(false);
   const [playingNameNum, setPlayingNameNum] = useState<number | null>(null);
 
   const activeQariTrack =
@@ -194,17 +183,6 @@ export function DailyEssentialsView({
   useEffect(() => { repeatAllRef.current = namesRepeatAll; }, [namesRepeatAll]);
   useEffect(() => { namesRateRef.current = namesRate; }, [namesRate]);
   useEffect(() => { isSpeakingUrduRef.current = isSpeakingUrdu; }, [isSpeakingUrdu]);
-
-  // Detect whether device has a native Urdu speech voice (for optional Urdu meaning readout)
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const detect = () => setHasUrduVoice(Boolean(findUrduVoice()));
-    detect();
-    window.speechSynthesis.addEventListener?.('voiceschanged', detect);
-    return () => {
-      window.speechSynthesis.removeEventListener?.('voiceschanged', detect);
-    };
-  }, []);
 
   // Zakat Calculator State
   const [currency, setCurrency] = useState<keyof typeof CURRENCIES>('USD');
@@ -226,9 +204,6 @@ export function DailyEssentialsView({
     if (gapTimerRef.current !== null) {
       window.clearTimeout(gapTimerRef.current);
       gapTimerRef.current = null;
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
     }
     setIsSpeakingUrdu(false);
   }, []);
@@ -283,9 +258,6 @@ export function DailyEssentialsView({
       sessionIdRef.current += 1;
       if (gapTimerRef.current !== null) {
         window.clearTimeout(gapTimerRef.current);
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
       }
       if (audioRef.current) {
         audioRef.current.pause();
@@ -384,7 +356,7 @@ export function DailyEssentialsView({
     [clearPendingTimersAndSpeech]
   );
 
-  // Brief Urdu meaning readout between continuous Names when user enables Urdu translation audio
+  // Calm 2.2s Urdu meaning reflection pause between Qari-recited Names (pure Qari audio, zero synthetic TTS)
   const triggerUrduPauseForName = useCallback(
     (completedNameNum: number, nextNameNum: number | null) => {
       const audio = audioRef.current;
@@ -413,29 +385,7 @@ export function DailyEssentialsView({
           });
       };
 
-      const urduVoice = findUrduVoice();
-      if (urduVoice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(nameObj.urdu);
-        utter.voice = urduVoice;
-        utter.lang = urduVoice.lang;
-        utter.rate = Math.min(1.1, Math.max(0.75, namesRateRef.current * 0.92));
-
-        let settled = false;
-        const finishUrdu = () => {
-          if (settled || sessionIdRef.current !== mySession) return;
-          settled = true;
-          resumeContinuous();
-        };
-        utter.onend = finishUrdu;
-        utter.onerror = finishUrdu;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-        gapTimerRef.current = window.setTimeout(finishUrdu, 6000);
-        return;
-      }
-
-      // No native Urdu voice installed: pause calmly for 2 seconds so user reads the Urdu meaning
-      gapTimerRef.current = window.setTimeout(resumeContinuous, 2000);
+      gapTimerRef.current = window.setTimeout(resumeContinuous, 2200);
     },
     []
   );
@@ -872,7 +822,7 @@ export function DailyEssentialsView({
                       )}
                       {isSpeakingUrdu && (
                         <span className="rounded bg-[#34D399]/20 px-2 py-0.5 text-[11px] font-medium text-[#A7F3D0]">
-                          {hasUrduVoice ? 'Reading Urdu meaning...' : 'Read Urdu meaning'}
+                          Urdu meaning pause...
                         </span>
                       )}
                       <button
@@ -1016,7 +966,7 @@ export function DailyEssentialsView({
                 }`}
               >
                 <Languages className="h-3.5 w-3.5" />
-                {urduAudioEnabled ? 'Urdu Meaning: ON (after each Name)' : 'Read Urdu Meaning After Qari'}
+                {urduAudioEnabled ? 'Urdu Pause: ON (after each Name)' : 'Pause for Urdu Meaning After Qari'}
               </button>
 
               {urduAudioEnabled && (
@@ -1057,10 +1007,9 @@ export function DailyEssentialsView({
               )}
             </div>
 
-            {urduAudioEnabled && !hasUrduVoice && (
+            {urduAudioEnabled && (
               <p className="mt-2.5 text-[11px] text-[#A7F3D0]/90">
-                Note: Your browser has no Urdu voice installed, so after each Qari Arabic Name the
-                continuous audio pauses cleanly for 2 seconds with the Urdu meaning highlighted.
+                Pure Qari voice only: after each recited Arabic Name, audio pauses calmly for 2.2 seconds with the Urdu meaning highlighted.
               </p>
             )}
 

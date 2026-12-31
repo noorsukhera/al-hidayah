@@ -1,7 +1,5 @@
-const CACHE_NAME = 'al-hidayah-v2';
+const CACHE_NAME = 'al-hidayah-v3';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.webmanifest',
   '/icon.svg',
   '/apple-touch-icon.png',

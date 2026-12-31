@@ -287,7 +287,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
       {/* USHR CALCULATOR */}
       {activeTab === 'ushr' && (
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-7">
             <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
               Ushr — Agricultural Harvest Details
             </h2>
@@ -410,49 +410,49 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <div>
-              <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+          <div className="card-emerald motif-rub-el-hizb relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white lg:col-span-5">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
                 Ushr Summary · {cropName || 'Crop'}
               </p>
 
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Total Harvest Weight</dt>
-                  <dd className="font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+                  <dt className="text-white/75">Total Harvest Weight</dt>
+                  <dd className="font-semibold text-white tabular-nums">
                     {totalKg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Applicable Rate</dt>
-                  <dd className="font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
+                  <dt className="text-white/75">Applicable Rate</dt>
+                  <dd className="font-semibold text-[#E6CB8E] tabular-nums">
                     {(rateInfo.rate * 100).toFixed(rateInfo.rate === 0.075 ? 1 : 0)}%
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Net Harvest Value</dt>
-                  <dd className="font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+                  <dt className="text-white/75">Net Harvest Value</dt>
+                  <dd className="font-semibold text-white tabular-nums">
                     {cur.symbol}
                     {netCropValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </dd>
                 </div>
-                <div className="flex justify-between border-b border-[#E4DFD5] pb-3 dark:border-[#252D28]">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Ushr Due (in Crop)</dt>
-                  <dd className="font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+                <div className="flex justify-between border-b border-white/15 pb-3">
+                  <dt className="text-white/75">Ushr Due (in Crop)</dt>
+                  <dd className="font-semibold text-white tabular-nums">
                     {ushrWeightDue.toLocaleString(undefined, { maximumFractionDigits: 2 })} {cropUnit} ({ushrWeightDueKg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg)
                   </dd>
                 </div>
               </dl>
 
               <div className="mt-5">
-                <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+                <p className="text-xs font-medium text-[#E6CB8E]">
                   Estimated Cash Value Due
                 </p>
-                <p className="mt-1 font-display text-5xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
+                <p className="mt-1 font-display text-5xl font-semibold text-white tabular-nums">
                   {cur.symbol}
                   {ushrCashDue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#57534E] dark:text-[#A3A096]">
+                <p className="mt-2 text-xs leading-relaxed text-white/80">
                   {meetsUshrNisab
                     ? 'Ushr is due upon harvest day rather than waiting a lunar year. Pay in crop or equivalent market value.'
                     : `Harvest is below ${ushrNisabKg} kg (5 Wasq). Uncheck Nisab above if following the Hanafi opinion where Ushr applies to all quantities.`}
@@ -467,7 +467,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
                 setPricePerUnit('');
                 setHarvestCost('');
               }}
-              className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E4DFD5] py-2 text-xs font-medium text-[#57534E] hover:bg-[#F8F6F1] dark:border-[#2C352F] dark:text-[#A3A096] cursor-pointer"
+              className="relative z-10 mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Ushr Calculator
@@ -479,7 +479,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
       {/* ZAKAT CALCULATOR */}
       {activeTab === 'zakat' && (
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DFD5] pb-4 dark:border-[#252D28]">
               <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
                 Annual Zakatable Assets
@@ -533,29 +533,32 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <div>
-              <dl className="space-y-3 text-sm">
+          <div className="card-sapphire motif-rosette relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white lg:col-span-5">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
+                Annual Zakat Summary
+              </p>
+              <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Total Assets</dt>
-                  <dd className="font-semibold tabular-nums">{cur.symbol}{zAssets.toLocaleString()}</dd>
+                  <dt className="text-white/75">Total Assets</dt>
+                  <dd className="font-semibold text-white tabular-nums">{cur.symbol}{zAssets.toLocaleString()}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Net Zakatable Wealth</dt>
-                  <dd className="font-semibold tabular-nums">{cur.symbol}{zNet.toLocaleString()}</dd>
+                  <dt className="text-white/75">Net Zakatable Wealth</dt>
+                  <dd className="font-semibold text-white tabular-nums">{cur.symbol}{zNet.toLocaleString()}</dd>
                 </div>
-                <div className="flex justify-between border-b border-[#E4DFD5] pb-3 dark:border-[#252D28]">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Approx. {nisabType === 'silver' ? 'Silver' : 'Gold'} Nisab</dt>
-                  <dd className="tabular-nums text-[#57534E] dark:text-[#A3A096]">{cur.symbol}{zThreshold.toLocaleString()}</dd>
+                <div className="flex justify-between border-b border-white/15 pb-3">
+                  <dt className="text-white/75">Approx. {nisabType === 'silver' ? 'Silver' : 'Gold'} Nisab</dt>
+                  <dd className="tabular-nums text-white/85">{cur.symbol}{zThreshold.toLocaleString()}</dd>
                 </div>
               </dl>
-              <p className="mt-5 text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+              <p className="mt-5 text-xs font-medium text-[#E6CB8E]">
                 Annual Zakat Payable (2.5%)
               </p>
-              <p className="mt-1 font-display text-5xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
+              <p className="mt-1 font-display text-5xl font-semibold text-white tabular-nums">
                 {cur.symbol}{zDue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </p>
-              <p className="mt-2 text-xs text-[#57534E] dark:text-[#A3A096]">
+              <p className="mt-2 text-xs text-white/80">
                 {zNet >= zThreshold
                   ? 'Meets approximate Nisab threshold. Verify current local gold/silver prices before paying.'
                   : 'Below the selected Nisab threshold; Zakat is not obligatory on this amount.'}
@@ -566,7 +569,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
               onClick={() => {
                 setZCash(''); setZGold(''); setZSilver(''); setZInv(''); setZInvGoods(''); setZDebt('');
               }}
-              className="mt-6 w-full rounded-md border border-[#E4DFD5] py-2 text-xs font-medium text-[#57534E] hover:bg-[#F8F6F1] dark:border-[#2C352F] dark:text-[#A3A096] cursor-pointer"
+              className="relative z-10 mt-6 w-full rounded-lg border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
             >
               Reset Zakat
             </button>
@@ -577,7 +580,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
       {/* FITRANA CALCULATOR */}
       {activeTab === 'fitrana' && (
         <div className="mt-8 grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-7">
             <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
               Sadaqah al-Fitr (Fitrana)
             </h2>
@@ -623,14 +626,16 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
               </label>
             </div>
           </div>
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">Total Household Fitrana</p>
-            <p className="mt-2 font-display text-5xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
-              {cur.symbol}{totalFitr.toLocaleString()}
-            </p>
-            <p className="mt-3 text-xs text-[#57534E] dark:text-[#A3A096] tabular-nums">
-              {Math.max(0, Math.floor(num(familyCount)))} person(s) × {cur.symbol}{effectiveFitrPerPerson.toLocaleString()} ({staple.label})
-            </p>
+          <div className="card-amber motif-mashrabiya relative overflow-hidden rounded-2xl p-6 text-white lg:col-span-5">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">Total Household Fitrana</p>
+              <p className="mt-2 font-display text-5xl font-semibold text-white tabular-nums">
+                {cur.symbol}{totalFitr.toLocaleString()}
+              </p>
+              <p className="mt-3 text-xs text-white/80 tabular-nums">
+                {Math.max(0, Math.floor(num(familyCount)))} person(s) × {cur.symbol}{effectiveFitrPerPerson.toLocaleString()} ({staple.label})
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -638,7 +643,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
       {/* MIRATH (INHERITANCE) CALCULATOR */}
       {activeTab === 'mirath' && (
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-6">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-6">
             <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
               Mirath — Estate & Heirs
             </h2>
@@ -700,7 +705,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
             )}
           </div>
 
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-6">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-6">
             <div className="flex items-center justify-between gap-4 border-b border-[#E4DFD5] pb-4 dark:border-[#252D28]">
               <div>
                 <p className="text-xs text-[#57534E] dark:text-[#A3A096]">Net Distributable Estate</p>
@@ -758,7 +763,7 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
       {/* FIDYA & KAFFARAH */}
       {activeTab === 'fidya' && (
         <div className="mt-8 grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
+          <div className="card-surface rounded-2xl p-6 lg:col-span-7">
             <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
               Fidya & Kaffarah for Missed Fasts
             </h2>
@@ -811,16 +816,18 @@ export function CalculatorsView({ initialTab = 'ushr', onTabChange }: Calculator
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
-              Estimated {fidyaMode === 'fidya' ? 'Fidya' : 'Kaffarah'} Total
-            </p>
-            <p className="mt-2 font-display text-5xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
-              {cur.symbol}{totalFidya.toLocaleString()}
-            </p>
-            <p className="mt-3 text-xs text-[#57534E] dark:text-[#A3A096] tabular-nums">
-              {totalMeals.toLocaleString()} meals × {cur.symbol}{effectiveMealCost.toLocaleString()} per meal.
-            </p>
+          <div className="card-burgundy motif-mihrab relative overflow-hidden rounded-2xl p-6 text-white lg:col-span-5">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
+                Estimated {fidyaMode === 'fidya' ? 'Fidya' : 'Kaffarah'} Total
+              </p>
+              <p className="mt-2 font-display text-5xl font-semibold text-white tabular-nums">
+                {cur.symbol}{totalFidya.toLocaleString()}
+              </p>
+              <p className="mt-3 text-xs text-white/80 tabular-nums">
+                {totalMeals.toLocaleString()} meals × {cur.symbol}{effectiveMealCost.toLocaleString()} per meal.
+              </p>
+            </div>
           </div>
         </div>
       )}

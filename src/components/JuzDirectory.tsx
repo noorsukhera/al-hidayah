@@ -1,5 +1,6 @@
 import { BookOpen, Headphones } from 'lucide-react';
 import { getSurahMeta, JUZ_LIST } from '../data/quranMeta';
+import { getPatternCardClass } from '../utils/cardTheme';
 
 interface JuzDirectoryProps {
   onOpenJuz: (juzNumber: number) => void;
@@ -56,35 +57,42 @@ export function JuzDirectory({
           return (
             <article
               key={juz.number}
-              className="group flex flex-col justify-between rounded-lg border border-[#E4DFD5] bg-white p-5 transition-colors hover:border-[#14532D]/40 dark:border-[#252D28] dark:bg-[#161C18] dark:hover:border-[#34D399]/40"
+              className={`${getPatternCardClass(juz.number - 1)} card-emerald-hover group flex flex-col justify-between rounded-2xl p-5 text-white sm:p-6`}
             >
               <div>
                 <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-medium text-[#57534E] dark:text-[#A3A096] tabular-nums">
-                      Juz {String(juz.number).padStart(2, '0')}
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-[5px] border border-[#D4B06A]/45 bg-white/10 text-[#E6CB8E] transition-colors group-hover:border-[#E6CB8E] group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]">
+                      <span className="-rotate-45 text-xs font-semibold tabular-nums">
+                        {String(juz.number).padStart(2, '0')}
+                      </span>
                     </span>
-                    <h2 className="mt-1 font-display text-2xl font-semibold text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F0ECE3] dark:group-hover:text-[#34D399]">
-                      {juz.englishName}
-                    </h2>
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E] tabular-nums">
+                        Para {juz.number}
+                      </span>
+                      <h2 className="mt-0.5 font-display text-2xl font-semibold text-white group-hover:text-[#E6CB8E] transition-colors">
+                        {juz.englishName}
+                      </h2>
+                    </div>
                   </div>
-                  <span className="font-arabic text-2xl text-[#14532D] dark:text-[#34D399] leading-none pt-1">
+                  <span className="font-arabic text-2xl text-[#E6CB8E] leading-none pt-1">
                     {juz.arabicName}
                   </span>
                 </div>
 
-                <p className="mt-3 text-xs text-[#57534E] dark:text-[#A3A096] tabular-nums">
+                <p className="mt-4 text-xs text-white/75 tabular-nums">
                   {startMeta.englishName} {juz.startSurah}:{juz.startAyah}{' '}
                   <span aria-hidden="true">–</span> {endMeta.englishName} {juz.endSurah}:{juz.endAyah}
                 </p>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4DFD5]/70 pt-3.5 dark:border-[#252D28]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3.5">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => onOpenJuz(juz.number)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] hover:text-[#14532D] dark:text-[#F0ECE3] dark:hover:text-[#34D399] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#E6CB8E] cursor-pointer whitespace-nowrap"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     Read
@@ -92,7 +100,7 @@ export function JuzDirectory({
                   <button
                     type="button"
                     onClick={() => onListenAndReadJuz(juz.number, juz.startSurah, juz.startAyah)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14532D] hover:text-[#166534] dark:text-[#34D399] dark:hover:text-[#6EE7B7] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6EE7B7] hover:text-white cursor-pointer whitespace-nowrap"
                   >
                     <Headphones className="h-3.5 w-3.5" />
                     Listen & Read
@@ -102,7 +110,7 @@ export function JuzDirectory({
                 <button
                   type="button"
                   onClick={() => onOpenSurah(juz.startSurah, juz.startAyah)}
-                  className="text-xs text-[#57534E] hover:text-[#1C1917] dark:text-[#A3A096] dark:hover:text-[#F0ECE3] cursor-pointer whitespace-nowrap"
+                  className="text-xs text-white/75 hover:text-white cursor-pointer whitespace-nowrap"
                 >
                   Surah {juz.startSurah}
                 </button>

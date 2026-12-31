@@ -39,6 +39,7 @@ import type { CalendarTrackerTab } from './CalendarTrackerView';
 import type { LearnTab } from './LearnTafsirView';
 import type { CalculatorTab } from './CalculatorsView';
 import { PWAInstallButton } from './PWAInstallButton';
+import { getPatternCardClass } from '../utils/cardTheme';
 
 interface SurahGridProps {
   settings: ReaderSettings;
@@ -145,6 +146,7 @@ export function SurahGrid({
   const dailyTools = [
     {
       id: 'duas',
+      cardTone: 'card-amber motif-mashrabiya',
       kicker: `${MASNOON_DUAS.length} Supplications`,
       title: 'Masnoon Duas',
       desc: 'Authentic prayers for morning, distress, healing, travel & peace.',
@@ -153,6 +155,7 @@ export function SurahGrid({
     },
     {
       id: 'prayer',
+      cardTone: 'card-emerald motif-muqarnas',
       kicker: 'Live Timetable',
       title: 'Prayer Times',
       desc: 'City or GPS Salah schedule, countdown, Suhoor, Iftar & alerts.',
@@ -161,6 +164,7 @@ export function SurahGrid({
     },
     {
       id: 'tasbih',
+      cardTone: 'card-teal motif-arabesque',
       kicker: 'Saved Progress',
       title: 'Digital Tasbih',
       desc: 'Count daily dhikr presets with goal tracking and vibration.',
@@ -169,6 +173,7 @@ export function SurahGrid({
     },
     {
       id: 'calculators',
+      cardTone: 'card-burgundy motif-mihrab',
       kicker: 'Ushr · Zakat · Mirath',
       title: 'Islamic Calculators',
       desc: 'Ushr (5% / 7.5% / 10%), Zakat (2.5%), Fitrana, Mirath & Fidya.',
@@ -177,6 +182,7 @@ export function SurahGrid({
     },
     {
       id: 'tracker',
+      cardTone: 'card-sapphire motif-rosette',
       kicker: 'Streaks & Sadaqah',
       title: 'Worship Tracker',
       desc: 'Daily Salah log, Azkar checklist, Quran pages & streak summary.',
@@ -185,6 +191,7 @@ export function SurahGrid({
     },
     {
       id: 'khatam',
+      cardTone: 'card-amber motif-kufic',
       kicker: 'Hijri & 30-Day Plan',
       title: 'Ramadan & Khatam',
       desc: 'Monthly Hijri dates, sacred nights & 30-day Quran planner.',
@@ -193,6 +200,7 @@ export function SurahGrid({
     },
     {
       id: 'learn',
+      cardTone: 'card-emerald motif-trellis',
       kicker: 'Qaida · Tajweed · Words',
       title: 'Learn & Tajweed',
       desc: 'Noorani Qaida audio letters, Makharij rules & word-by-word.',
@@ -201,6 +209,7 @@ export function SurahGrid({
     },
     {
       id: 'tafsir',
+      cardTone: 'card-teal motif-girih',
       kicker: 'English & Urdu',
       title: 'Short Tafsir',
       desc: 'Context & lessons from Al-Fatihah, Ayat al-Kursi, Kahf & Ya-Sin.',
@@ -405,31 +414,31 @@ export function SurahGrid({
             </div>
           </button>
 
-          {/* 3 Refined Ivory/Obsidian Spotlight Cards */}
+          {/* Hadith Books Burgundy Card */}
           <button
             type="button"
             onClick={onOpenHadithBooks}
-            className="card-interactive group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left lg:col-span-3 cursor-pointer"
+            className="card-burgundy card-emerald-hover group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left text-white lg:col-span-3 cursor-pointer"
           >
             <div className="flex w-full items-start justify-between gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1ECE2] text-[#14532D] transition-colors group-hover:bg-[#14532D] group-hover:text-white dark:bg-[#1C2620] dark:text-[#34D399] dark:group-hover:bg-[#34D399] dark:group-hover:text-[#0B120E]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D4B06A]/30 bg-white/10 text-[#E6CB8E] transition-colors group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]">
                 <Library className="h-5 w-5" />
               </span>
-              <span className="font-arabic text-xl leading-none text-[#9A7432] dark:text-[#D4B06A]">
+              <span className="font-arabic text-xl leading-none text-[#E6CB8E]">
                 الحديث
               </span>
             </div>
             <div className="mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#78716C] dark:text-[#8E8B82]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E]">
                 8 Major Books
               </p>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-semibold text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]">
+                <h2 className="font-display text-2xl font-semibold text-white">
                   Hadith Books
                 </h2>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9A948A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#14532D] dark:group-hover:text-[#34D399]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#E6CB8E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A6A398]">
+              <p className="mt-1.5 text-xs leading-relaxed text-white/80">
                 Bukhari, Muslim, Tirmidhi, Abu Dawud & more with Urdu.
               </p>
             </div>
@@ -438,21 +447,21 @@ export function SurahGrid({
           <button
             type="button"
             onClick={() => onOpenEssentialsTab('names')}
-            className="card-interactive group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left lg:col-span-2 cursor-pointer"
+            className="card-sapphire card-emerald-hover group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left text-white lg:col-span-2 cursor-pointer"
           >
             <div className="flex w-full items-start justify-between gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1ECE2] text-[#9A7432] transition-colors group-hover:bg-[#9A7432] group-hover:text-white dark:bg-[#232018] dark:text-[#D4B06A]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D4B06A]/30 bg-white/10 text-[#E6CB8E] transition-colors group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]">
                 <Sparkles className="h-5 w-5" />
               </span>
             </div>
             <div className="mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#78716C] dark:text-[#8E8B82]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E]">
                 Synced Audio
               </p>
-              <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]">
+              <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-white">
                 99 Names
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A6A398]">
+              <p className="mt-1.5 text-xs leading-relaxed text-white/80">
                 Continuous Qari tracks with Urdu meaning pause.
               </p>
             </div>
@@ -461,21 +470,21 @@ export function SurahGrid({
           <button
             type="button"
             onClick={onOpenAudioHub}
-            className="card-interactive group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left lg:col-span-2 cursor-pointer"
+            className="card-teal card-emerald-hover group flex min-h-[210px] flex-col justify-between rounded-2xl p-6 text-left text-white lg:col-span-2 cursor-pointer"
           >
             <div className="flex w-full items-start justify-between gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1ECE2] text-[#14532D] transition-colors group-hover:bg-[#14532D] group-hover:text-white dark:bg-[#1C2620] dark:text-[#34D399] dark:group-hover:bg-[#34D399] dark:group-hover:text-[#0B120E]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D4B06A]/30 bg-white/10 text-[#E6CB8E] transition-colors group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]">
                 <Headphones className="h-5 w-5" />
               </span>
             </div>
             <div className="mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#78716C] dark:text-[#8E8B82]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E]">
                 8 Reciters
               </p>
-              <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]">
+              <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-white">
                 Audio Studio
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A6A398]">
+              <p className="mt-1.5 text-xs leading-relaxed text-white/80">
                 Full-Surah MP3 recitations & calm listening mode.
               </p>
             </div>
@@ -486,28 +495,28 @@ export function SurahGrid({
       {/* Tier 2: Daily Worship & Utility Suite */}
       <section className="mt-8">
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {dailyTools.map(({ id, kicker, title, desc, Icon, action }) => (
+          {dailyTools.map(({ id, cardTone, kicker, title, desc, Icon, action }) => (
             <button
               key={id}
               type="button"
               onClick={action}
-              className="card-interactive group flex flex-col justify-between rounded-2xl p-5 text-left cursor-pointer"
+              className={`${cardTone} card-emerald-hover group flex flex-col justify-between rounded-2xl p-5 text-left text-white cursor-pointer`}
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1ECE2] text-[#14532D] transition-colors group-hover:bg-[#14532D] group-hover:text-white dark:bg-[#1C2620] dark:text-[#34D399] dark:group-hover:bg-[#34D399] dark:group-hover:text-[#0B120E]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4B06A]/30 bg-white/10 text-[#E6CB8E] transition-colors group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#B0AA9F] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#14532D] dark:text-[#57615A] dark:group-hover:text-[#34D399]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#E6CB8E]/80 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#E6CB8E]" />
               </div>
 
               <div className="mt-5">
-                <p className="text-[11px] font-medium text-[#78716C] dark:text-[#8E8B82] tabular-nums">
+                <p className="text-[11px] font-medium text-[#E6CB8E] tabular-nums">
                   {kicker}
                 </p>
-                <h2 className="mt-0.5 font-display text-[23px] font-semibold leading-snug text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]">
+                <h2 className="mt-0.5 font-display text-[23px] font-semibold leading-snug text-white">
                   {title}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#A6A398]">
+                <p className="mt-1 text-xs leading-relaxed text-white/80">
                   {desc}
                 </p>
               </div>
@@ -694,10 +703,8 @@ export function SurahGrid({
               return (
                 <article
                   key={surah.number}
-                  className={`group flex items-center justify-between gap-4 rounded-2xl px-5 py-4 ${
-                    isPlayingThis
-                      ? 'card-emerald text-white'
-                      : 'card-interactive'
+                  className={`${getPatternCardClass(surah.number - 1)} card-emerald-hover group flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-white ${
+                    isPlayingThis ? 'ring-2 ring-[#34D399]' : ''
                   }`}
                 >
                   <button
@@ -709,10 +716,10 @@ export function SurahGrid({
                     <span
                       className={`relative flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-[5px] border transition-colors ${
                         isPlayingThis
-                          ? 'border-[#E6CB8E]/60 bg-white/15 text-[#E6CB8E]'
+                          ? 'border-[#34D399] bg-[#34D399] text-[#0A100D]'
                           : isCompleted
-                            ? 'border-[#14532D] bg-[#14532D] text-white dark:border-[#34D399] dark:bg-[#34D399] dark:text-[#0B120E]'
-                            : 'border-[#E3DCCF] bg-[#F5F1E8] text-[#1C1917] group-hover:border-[#14532D] group-hover:bg-[#14532D] group-hover:text-white dark:border-[#2C3730] dark:bg-[#1B241E] dark:text-[#F2EFE7] dark:group-hover:border-[#34D399] dark:group-hover:bg-[#34D399] dark:group-hover:text-[#0B120E]'
+                            ? 'border-[#E6CB8E] bg-[#E6CB8E] text-[#0A2B18]'
+                            : 'border-[#D4B06A]/45 bg-white/10 text-[#E6CB8E] group-hover:border-[#E6CB8E] group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]'
                       }`}
                     >
                       <span className="-rotate-45 text-xs font-semibold tabular-nums">
@@ -722,32 +729,14 @@ export function SurahGrid({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h3
-                          className={`truncate font-sans text-[14.5px] font-semibold transition-colors ${
-                            isPlayingThis
-                              ? 'text-white'
-                              : 'text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]'
-                          }`}
-                        >
+                        <h3 className="truncate font-sans text-[14.5px] font-semibold text-white group-hover:text-[#E6CB8E] transition-colors">
                           {surah.englishName}
                         </h3>
-                        <span
-                          className={`font-arabic text-[22px] leading-none shrink-0 ${
-                            isPlayingThis
-                              ? 'text-[#E6CB8E]'
-                              : 'text-[#14532D] dark:text-[#34D399]'
-                          }`}
-                        >
+                        <span className="font-arabic text-[22px] leading-none shrink-0 text-[#E6CB8E]">
                           {surah.name}
                         </span>
                       </div>
-                      <p
-                        className={`mt-1 truncate text-xs tabular-nums ${
-                          isPlayingThis
-                            ? 'text-white/75'
-                            : 'text-[#78716C] dark:text-[#8E8B82]'
-                        }`}
-                      >
+                      <p className="mt-1 truncate text-xs text-white/75 tabular-nums">
                         {surah.englishNameTranslation} · {surah.revelationType} ·{' '}
                         {surah.numberOfAyahs} Ayahs
                       </p>
@@ -769,8 +758,8 @@ export function SurahGrid({
                     title={isPlayingThis ? 'Pause' : `Listen & Read (${activeQari.name})`}
                     className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                       isPlayingThis
-                        ? 'border-[#E6CB8E]/60 bg-white text-[#14532D]'
-                        : 'border-[#E3DCCF] text-[#57534E] hover:border-[#14532D] hover:bg-[#14532D] hover:text-white dark:border-[#2C3730] dark:text-[#A6A398] dark:hover:border-[#34D399] dark:hover:bg-[#34D399] dark:hover:text-[#0B120E]'
+                        ? 'border-[#34D399] bg-[#34D399] text-[#0A100D]'
+                        : 'border-[#D4B06A]/40 bg-white/10 text-[#E6CB8E] hover:border-[#34D399] hover:bg-[#34D399] hover:text-[#0A100D]'
                     }`}
                   >
                     {isPlayingThis ? (

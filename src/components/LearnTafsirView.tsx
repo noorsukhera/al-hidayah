@@ -8,6 +8,15 @@ import {
   TAJWEED_RULES,
   WBW_AUDIO_BASE,
 } from '../data/tafsirAndTajweed';
+import { getCardMotifClass, getPatternCardClass } from '../utils/cardTheme';
+
+const TAJWEED_CAT_TONE: Record<string, string> = {
+  'Noon Sakinah': 'card-emerald',
+  'Meem Sakinah': 'card-sapphire',
+  'Madd (Elongation)': 'card-amber',
+  'Qalqalah & Heavy Letters': 'card-burgundy',
+  'Lam & Stopping Rules': 'card-teal',
+};
 
 export type LearnTab = 'qaida' | 'tajweed' | 'words' | 'tafsir';
 
@@ -106,6 +115,23 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
             if (sessionIdRef.current !== mySession) return;
             setLoadingKey(null);
             setPlayingKey(key);
+            if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+              try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                  title: key.startsWith('tajweed-')
+                    ? `Tajweed Practice · ${selectedTajweedQari.name}`
+                    : key.startsWith('word-')
+                      ? 'Quran Word-by-Word Recitation'
+                      : 'Noorani Qaida Pronunciation',
+                  artist: key.startsWith('tajweed-') ? selectedTajweedQari.name : 'Al-Hidayah Academy',
+                  album: 'Al-Hidayah — Learn Quran & Tajweed',
+                  artwork: [{ src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' }],
+                });
+                navigator.mediaSession.playbackState = 'playing';
+              } catch {
+                // Ignore MediaSession errors
+              }
+            }
           })
           .catch(() => {
             if (sessionIdRef.current !== mySession) return;
@@ -208,7 +234,7 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
               Tap any Arabic letter to hear authentic recorded Arabic pronunciation and view its Makhraj (articulation point).
             </p>
             <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6" dir="rtl">
-              {NOORANI_LETTERS.map((letter) => {
+              {NOORANI_LETTERS.map((letter, idx) => {
                 const isActive = letter.id === selectedLetterId;
                 const key = `letter-${letter.id}`;
                 const isPlaying = playingKey === key;
@@ -220,17 +246,17 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                       setSelectedLetterId(letter.id);
                       playUrlSequence([letter.audioUrl], key);
                     }}
-                    className={`relative flex flex-col items-center justify-center rounded-lg border py-4 transition-colors cursor-pointer ${
-                      isActive
-                        ? 'border-[#14532D] bg-[#14532D] text-white dark:border-[#34D399] dark:bg-[#34D399] dark:text-[#0B120E]'
-                        : 'border-[#E4DFD5] bg-white text-[#1C1917] hover:border-[#14532D]/50 dark:border-[#252D28] dark:bg-[#161C18] dark:text-[#F0ECE3]'
-                    }`}
+                    className={`${
+                      isActive ? 'card-emerald ring-2 ring-[#34D399]' : getPatternCardClass(idx)
+                    } card-emerald-hover relative flex flex-col items-center justify-center rounded-2xl py-4 text-white transition-all cursor-pointer`}
                   >
                     {isPlaying && (
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#34D399] dark:bg-[#0B120E] animate-ping" />
+                      <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#E6CB8E] animate-ping" />
                     )}
-                    <span className="font-arabic text-4xl leading-none">{letter.arabic}</span>
-                    <span className="mt-2 text-[11px] font-medium opacity-85" dir="ltr">
+                    <span className="font-arabic text-4xl leading-none text-[#E6CB8E]">
+                      {letter.arabic}
+                    </span>
+                    <span className="mt-2 text-[11px] font-semibold text-white/90" dir="ltr">
                       {letter.name}
                     </span>
                   </button>
@@ -239,29 +265,29 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 text-center dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
-            <p className="text-xs font-medium text-[#14532D] dark:text-[#34D399]">
+          <div className="card-sapphire rounded-2xl p-6 text-center text-white lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
               Articulation Group · {activeLetter.group}
             </p>
-            <p className="mt-4 font-arabic text-8xl leading-none text-[#1C1917] dark:text-[#F0ECE3]">
+            <p className="mt-4 font-arabic text-8xl leading-none text-[#ECFDF5]">
               {activeLetter.arabic}
             </p>
-            <h2 className="mt-4 font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+            <h2 className="mt-4 font-display text-3xl font-semibold text-white">
               {activeLetter.name}
             </h2>
-            <p className="mt-1 font-urdu text-xl text-[#14532D] dark:text-[#34D399]" dir="rtl">
+            <p className="mt-1 font-urdu text-xl text-[#E6CB8E]" dir="rtl">
               {activeLetter.urduName}
             </p>
-            <p className="mt-2 text-xs font-semibold text-[#57534E] dark:text-[#A3A096]">
+            <p className="mt-2 text-xs font-semibold text-white/80">
               Sound: /{activeLetter.sound}/
             </p>
-            <p className="mt-4 border-t border-[#E4DFD5] pt-4 text-left text-xs leading-relaxed text-[#332E2A] dark:border-[#252D28] dark:text-[#DFDBD1]">
-              <strong>Makhraj:</strong> {activeLetter.makhraj}
+            <p className="mt-4 border-t border-white/15 pt-4 text-left text-xs leading-relaxed text-white/85">
+              <strong className="text-[#E6CB8E]">Makhraj:</strong> {activeLetter.makhraj}
             </p>
             <button
               type="button"
               onClick={() => playUrlSequence([activeLetter.audioUrl], `letter-${activeLetter.id}`)}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#14532D] py-2.5 text-xs font-semibold text-white hover:bg-[#166534] dark:bg-[#34D399] dark:text-[#0B120E] cursor-pointer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#34D399] py-2.5 text-xs font-semibold text-[#0A100D] hover:bg-[#6EE7B7] cursor-pointer"
             >
               {loadingKey === `letter-${activeLetter.id}` ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -281,19 +307,19 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
       {/* TAB 2: TAJWEED RULES */}
       {activeTab === 'tajweed' && (
         <div className="mt-8 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4DFD5] bg-white p-4 dark:border-[#252D28] dark:bg-[#161C18]">
-            <div>
-              <p className="text-xs font-semibold text-[#14532D] dark:text-[#34D399]">
+          <div className="card-emerald motif-kufic relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl p-5 text-white">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
                 100% Real Qari Tajweed Recitation
               </p>
-              <p className="mt-0.5 text-xs text-[#57534E] dark:text-[#A3A096]">
+              <p className="mt-1 text-xs text-white/85">
                 Each Tajweed rule plays the exact Quranic verse in your selected Qari’s voice so you hear the connected rule accurately.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="relative z-10 flex items-center gap-2">
               <label
                 htmlFor="tajweed-qari-select"
-                className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]"
+                className="text-xs font-medium text-[#E6CB8E]"
               >
                 Qari Voice:
               </label>
@@ -304,10 +330,10 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                   stopAudio();
                   setSelectedTajweedQariId(e.target.value);
                 }}
-                className="h-9 rounded-md border border-[#E4DFD5] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#1C1917] focus:border-[#14532D] focus:outline-none dark:border-[#2C352F] dark:bg-[#101613] dark:text-[#F0ECE3] cursor-pointer"
+                className="h-9 rounded-lg border border-white/25 bg-black/25 px-3 text-xs font-semibold text-white focus:border-[#34D399] focus:outline-none cursor-pointer"
               >
                 {availableTajweedQaris.map((q) => (
-                  <option key={q.id} value={q.id}>
+                  <option key={q.id} value={q.id} className="text-[#1C1917]">
                     {q.name}
                     {q.id === 'husary' ? ' (Tajweed Teacher)' : ''}
                   </option>
@@ -317,16 +343,20 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {TAJWEED_RULES.map((rule) => {
+            {TAJWEED_RULES.map((rule, idx) => {
               const key = `tajweed-${rule.id}`;
               const isPlaying = playingKey === key;
               const isLoading = loadingKey === key;
               const ayahAudioUrl = getAyahMp3Url(selectedTajweedQari, rule.globalAyahNumber);
+              const baseTone = TAJWEED_CAT_TONE[rule.category];
+              const toneClass = baseTone
+                ? `${baseTone} ${getCardMotifClass(idx)}`
+                : getPatternCardClass(idx);
 
               return (
                 <article
                   key={rule.id}
-                  className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18]"
+                  className={`${toneClass} card-emerald-hover flex flex-col justify-between rounded-2xl p-6 text-white`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -335,41 +365,41 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                           className="inline-block h-1.5 w-10 rounded-full"
                           style={{ backgroundColor: rule.accentColor }}
                         />
-                        <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-[#57534E] dark:text-[#A3A096]">
+                        <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-[#E6CB8E]">
                           {rule.category} · {rule.verseRefLabel}
                         </p>
-                        <h2 className="mt-0.5 font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+                        <h2 className="mt-0.5 font-display text-2xl font-semibold text-white">
                           {rule.name}
                         </h2>
-                        <p className="font-urdu text-sm text-[#14532D] dark:text-[#34D399]" dir="rtl">
+                        <p className="font-urdu text-sm text-[#6EE7B7]" dir="rtl">
                           {rule.urduName}
                         </p>
                       </div>
-                      <span className="font-arabic text-2xl text-[#14532D] dark:text-[#34D399]">
+                      <span className="font-arabic text-2xl text-[#E6CB8E]">
                         {rule.arabicName}
                       </span>
                     </div>
 
-                    <p className="mt-3 text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+                    <p className="mt-3 text-xs font-medium text-white/80">
                       Letters:{' '}
-                      <span className="font-arabic text-lg text-[#1C1917] dark:text-[#F0ECE3]">
+                      <span className="font-arabic text-lg text-[#ECFDF5]">
                         {rule.letters}
                       </span>
                     </p>
 
-                    <p className="mt-2 text-sm leading-relaxed text-[#332E2A] dark:text-[#DFDBD1]">
+                    <p className="mt-2 text-sm leading-relaxed text-white/85">
                       {rule.explanation}
                     </p>
 
-                    <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#F8F6F1] px-4 py-3 dark:bg-[#1B221E]">
+                    <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-black/25 px-4 py-3">
                       <div>
-                        <p className="font-arabic text-3xl text-[#1C1917] dark:text-[#F0ECE3]" dir="rtl">
+                        <p className="font-arabic text-3xl text-[#ECFDF5]" dir="rtl">
                           {rule.exampleArabic}
                         </p>
-                        <p className="text-xs italic text-[#57534E] dark:text-[#A3A096]">
+                        <p className="text-xs italic text-white/75">
                           {rule.exampleTranslit}
                         </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#14532D] dark:text-[#34D399]">
+                        <p className="mt-1 text-[11px] font-medium text-[#E6CB8E]">
                           {isPlaying
                             ? `Reciting by ${selectedTajweedQari.name}...`
                             : `Qari Ayah Audio · ${rule.verseRefLabel}`}
@@ -388,8 +418,8 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                           title={`Listen to ${selectedTajweedQari.name} recite ${rule.verseRefLabel}`}
                           className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                             isPlaying
-                              ? 'bg-[#14532D] text-white dark:bg-[#34D399] dark:text-[#0B120E]'
-                              : 'border border-[#14532D]/35 text-[#14532D] hover:bg-[#14532D] hover:text-white dark:border-[#34D399]/35 dark:text-[#34D399] dark:hover:bg-[#34D399] dark:hover:text-[#0B120E]'
+                              ? 'bg-[#34D399] text-[#0A100D]'
+                              : 'border border-[#D4B06A]/45 bg-white/10 text-[#E6CB8E] hover:bg-[#34D399] hover:text-[#0A100D] hover:border-[#34D399]'
                           }`}
                         >
                           {isLoading ? (
@@ -405,14 +435,14 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E] dark:text-[#A3A096]">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
                     <p>
-                      <strong>Practice tip:</strong> {rule.tip}
+                      <strong className="text-[#E6CB8E]">Practice tip:</strong> {rule.tip}
                     </p>
                     <button
                       type="button"
                       onClick={() => onOpenSurah(rule.surahNumber, rule.ayahNumber)}
-                      className="inline-flex items-center gap-1 font-semibold text-[#14532D] hover:underline dark:text-[#34D399] cursor-pointer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#6EE7B7] hover:underline cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       Open {rule.surahNumber}:{rule.ayahNumber}
@@ -448,29 +478,29 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E4DFD5] bg-white p-5 dark:border-[#252D28] dark:bg-[#161C18]">
-            <div>
-              <p className="font-arabic text-2xl text-[#14532D] dark:text-[#34D399]">
+          <div className="card-emerald motif-trellis relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl p-6 text-white">
+            <div className="relative z-10">
+              <p className="font-arabic text-2xl text-[#E6CB8E]">
                 {activeLesson.arabicTitle}
               </p>
-              <h2 className="font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+              <h2 className="font-display text-3xl font-semibold text-white">
                 {activeLesson.title}
               </h2>
-              <p className="mt-1 text-xs text-[#57534E] dark:text-[#A3A096]">
+              <p className="mt-1 text-xs text-white/80">
                 {activeLesson.revelation} · {activeLesson.summary} · Tap any word to hear Qari word-by-word audio.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onOpenSurah(activeLesson.surahNumber, 1)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#14532D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#166534] dark:bg-[#34D399] dark:text-[#0B120E] cursor-pointer"
+              className="relative z-10 inline-flex items-center gap-1.5 rounded-lg bg-[#34D399] px-4 py-2.5 text-xs font-semibold text-[#0B120E] hover:bg-[#6EE7B7] cursor-pointer"
             >
               Read Full Surah
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" dir="rtl">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4" dir="rtl">
             {activeLesson.words.map((w, i) => {
               const key = `word-${activeLesson.surahNumber}-${i}`;
               const isPlaying = playingKey === key;
@@ -482,31 +512,29 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                   key={`${w.arabic}-${i}`}
                   type="button"
                   onClick={() => playUrlSequence(wordUrls, key)}
-                  className={`relative flex flex-col items-center rounded-xl border p-4 text-center transition-colors cursor-pointer ${
-                    isPlaying
-                      ? 'border-[#14532D] bg-[#EEF5F0] dark:border-[#34D399] dark:bg-[#1B2A21]'
-                      : 'border-[#E4DFD5] bg-white hover:border-[#14532D]/50 dark:border-[#252D28] dark:bg-[#161C18]'
-                  }`}
+                  className={`${
+                    isPlaying ? 'card-emerald ring-2 ring-[#34D399]' : getPatternCardClass(i)
+                  } card-emerald-hover relative flex flex-col items-center rounded-2xl p-4 text-center text-white transition-all cursor-pointer`}
                 >
-                  <span className="absolute left-3 top-3 text-[#14532D] dark:text-[#34D399]">
+                  <span className={`absolute left-3 top-3 ${isPlaying ? 'text-[#34D399]' : 'text-[#E6CB8E]'}`}>
                     {isLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : isPlaying ? (
                       <Square className="h-3.5 w-3.5 fill-current" />
                     ) : (
-                      <Volume2 className="h-3.5 w-3.5 opacity-60" />
+                      <Volume2 className="h-3.5 w-3.5 opacity-75" />
                     )}
                   </span>
-                  <span className="font-arabic text-3xl text-[#1C1917] dark:text-[#F0ECE3]">
+                  <span className="font-arabic text-3xl text-[#ECFDF5]">
                     {w.arabic}
                   </span>
-                  <span className="mt-2 text-xs font-semibold italic text-[#14532D] dark:text-[#34D399]" dir="ltr">
+                  <span className="mt-2 text-xs font-semibold italic text-[#6EE7B7]" dir="ltr">
                     {w.transliteration}
                   </span>
-                  <span className="mt-1 text-xs text-[#332E2A] dark:text-[#DFDBD1]" dir="ltr">
+                  <span className="mt-1 text-xs text-white/90" dir="ltr">
                     {w.english}
                   </span>
-                  <span className="mt-1 font-urdu text-sm text-[#57534E] dark:text-[#A3A096]">
+                  <span className="mt-1 font-urdu text-sm text-[#E6CB8E]">
                     {w.urdu}
                   </span>
                 </button>
@@ -533,46 +561,46 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {POPULAR_TAFSIR.map((t) => (
+            {POPULAR_TAFSIR.map((t, idx) => (
               <article
                 key={t.id}
-                className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18]"
+                className={`${getPatternCardClass(idx + 2)} card-emerald-hover flex flex-col justify-between rounded-2xl p-6 text-white`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium text-[#14532D] dark:text-[#34D399]">
+                      <p className="text-xs font-medium text-[#E6CB8E]">
                         Surah {t.surahNumber}
                         {t.ayahRange ? `:${t.ayahRange}` : ''}
                       </p>
-                      <h2 className="mt-0.5 font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+                      <h2 className="mt-0.5 font-display text-2xl font-semibold text-white">
                         {t.title}
                       </h2>
                     </div>
-                    <span className="font-arabic text-xl text-[#14532D] dark:text-[#34D399]">
+                    <span className="font-arabic text-xl text-[#E6CB8E]">
                       {t.arabicTitle}
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#332E2A] dark:text-[#DFDBD1]">
+                  <p className="mt-3 text-sm leading-relaxed text-white/85">
                     {t.englishContext}
                   </p>
 
-                  <ul className="mt-3 space-y-1.5 text-xs text-[#57534E] dark:text-[#A3A096]">
+                  <ul className="mt-3 space-y-1.5 text-xs text-white/80">
                     {t.englishLessons.map((lesson, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#14532D] dark:bg-[#34D399]" />
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" />
                         <span>{lesson}</span>
                       </li>
                     ))}
                   </ul>
 
                   {showUrduTafsir && (
-                    <div className="mt-4 border-t border-[#E4DFD5] pt-3 dark:border-[#252D28]" dir="rtl">
-                      <p className="font-urdu text-sm font-semibold text-[#14532D] dark:text-[#34D399]">
+                    <div className="mt-4 border-t border-white/15 pt-3" dir="rtl">
+                      <p className="font-urdu text-sm font-semibold text-[#6EE7B7]">
                         {t.urduTitle}
                       </p>
-                      <p className="mt-1 font-urdu text-base leading-[2.1] text-[#1C1917] dark:text-[#F0ECE3]">
+                      <p className="mt-1 font-urdu text-base leading-[2.1] text-[#E6CB8E]">
                         {t.urduSummary}
                       </p>
                     </div>
@@ -584,7 +612,7 @@ export function LearnTafsirView({ initialTab = 'qaida', onTabChange, onOpenSurah
                   onClick={() =>
                     onOpenSurah(t.surahNumber, t.ayahRange ? Number(t.ayahRange) : 1)
                   }
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14532D] hover:underline dark:text-[#34D399] cursor-pointer"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6EE7B7] hover:underline cursor-pointer"
                 >
                   Open in Quran Reader
                   <ArrowRight className="h-3.5 w-3.5" />

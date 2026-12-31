@@ -2,6 +2,7 @@ import { BookOpen, Calendar, Check, Flame, Loader2, Plus, RotateCcw } from 'luci
 import { useEffect, useMemo, useState } from 'react';
 import { JUZ_LIST } from '../data/quranMeta';
 import { ISLAMIC_EVENTS } from '../data/tafsirAndTajweed';
+import { getPatternCardClass } from '../utils/cardTheme';
 
 export type CalendarTrackerTab = 'calendar' | 'khatam' | 'tracker';
 
@@ -240,24 +241,24 @@ export function CalendarTrackerView({
         <div className="mt-8 space-y-6">
           {/* Metrics Strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#E4DFD5] bg-white p-5 dark:border-[#252D28] dark:bg-[#161C18]">
-              <p className="flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#A3A096]">
-                <Flame className="h-4 w-4 text-amber-600" />
+            <div className="card-emerald relative overflow-hidden rounded-2xl p-5 text-white">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-[#E6CB8E]">
+                <Flame className="h-4 w-4 text-[#E6CB8E]" />
                 Active Worship Streak
               </p>
-              <p className="mt-1 font-display text-4xl font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+              <p className="mt-1 font-display text-4xl font-semibold text-white tabular-nums">
                 {streak} {streak === 1 ? 'Day' : 'Days'}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E4DFD5] bg-white p-5 dark:border-[#252D28] dark:bg-[#161C18]">
-              <p className="text-xs text-[#57534E] dark:text-[#A3A096]">Selected Day Completion</p>
-              <p className="mt-1 font-display text-4xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
+            <div className="card-sapphire rounded-2xl p-5 text-white">
+              <p className="text-xs font-medium text-[#E6CB8E]">Selected Day Completion</p>
+              <p className="mt-1 font-display text-4xl font-semibold text-white tabular-nums">
                 {currentScore} / 8
               </p>
             </div>
-            <div className="rounded-xl border border-[#E4DFD5] bg-white p-5 dark:border-[#252D28] dark:bg-[#161C18]">
-              <p className="text-xs text-[#57534E] dark:text-[#A3A096]">Total Logged Sadaqah</p>
-              <p className="mt-1 font-display text-4xl font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+            <div className="card-amber rounded-2xl p-5 text-white">
+              <p className="text-xs font-medium text-[#E6CB8E]">Total Logged Sadaqah</p>
+              <p className="mt-1 font-display text-4xl font-semibold text-white tabular-nums">
                 {totalSadaqah.toLocaleString()}
               </p>
             </div>
@@ -288,7 +289,7 @@ export function CalendarTrackerView({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Prayers + Azkar Checklist */}
-            <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
+            <div className="card-surface rounded-2xl p-6 lg:col-span-7">
               <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
                 Daily Checklist · {selectedDate === todayKey ? 'Today' : selectedDate}
               </h2>
@@ -334,7 +335,7 @@ export function CalendarTrackerView({
             </div>
 
             {/* Quran Pages + Sadaqah + Reflection */}
-            <div className="space-y-4 rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
+            <div className="card-surface space-y-4 rounded-2xl p-6 lg:col-span-5">
               <div>
                 <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
                   Quran Pages Read
@@ -399,7 +400,7 @@ export function CalendarTrackerView({
       {/* TAB 2: 30-DAY QURAN KHATAM PLANNER */}
       {activeTab === 'khatam' && (
         <div className="mt-8 space-y-6">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18]">
+          <div className="card-surface rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
@@ -432,11 +433,9 @@ export function CalendarTrackerView({
               return (
                 <div
                   key={juz.number}
-                  className={`flex items-center justify-between gap-3 rounded-lg border p-4 transition-colors ${
-                    isDone
-                      ? 'border-[#14532D]/40 bg-[#EEF4F0] dark:border-[#34D399]/40 dark:bg-[#172820]'
-                      : 'border-[#E4DFD5] bg-white dark:border-[#252D28] dark:bg-[#161C18]'
-                  }`}
+                  className={`${
+                    isDone ? 'card-emerald ring-2 ring-[#34D399]' : getPatternCardClass(juz.number - 1)
+                  } card-emerald-hover flex items-center justify-between gap-3 rounded-2xl p-4 text-white transition-all`}
                 >
                   <button
                     type="button"
@@ -449,30 +448,30 @@ export function CalendarTrackerView({
                     }
                     className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
                   >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums ${
-                        isDone
-                          ? 'bg-[#14532D] text-white dark:bg-[#34D399] dark:text-[#0B120E]'
-                          : 'bg-[#F2EEE6] text-[#1C1917] dark:bg-[#202723] dark:text-[#F0ECE3]'
-                      }`}
-                    >
-                      {isDone ? <Check className="h-4 w-4" /> : `D${juz.number}`}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
-                        Day {juz.number} · {juz.englishName}
-                      </p>
-                      <p className="truncate text-[11px] text-[#57534E] dark:text-[#A3A096]">
-                        {juz.arabicName} · Surah {juz.startSurah}:{juz.startAyah}
-                      </p>
-                    </div>
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border text-xs font-bold tabular-nums ${
+                          isDone
+                            ? 'border-[#34D399] bg-[#34D399] text-[#0A100D]'
+                            : 'border-[#D4B06A]/40 bg-white/10 text-[#E6CB8E]'
+                        }`}
+                      >
+                        {isDone ? <Check className="h-4 w-4" /> : `D${juz.number}`}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">
+                          Day {juz.number} · {juz.englishName}
+                        </p>
+                        <p className="truncate text-[11px] text-white/75">
+                          {juz.arabicName} · Surah {juz.startSurah}:{juz.startAyah}
+                        </p>
+                      </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onOpenJuz(juz.number)}
                     aria-label={`Read Juz ${juz.number}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E4DFD5] text-[#57534E] hover:border-[#14532D] hover:text-[#14532D] dark:border-[#2C352F] dark:text-[#A3A096] cursor-pointer"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/20 bg-white/10 text-[#E6CB8E] hover:bg-[#34D399] hover:text-[#0A100D] cursor-pointer"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                   </button>
@@ -495,12 +494,12 @@ export function CalendarTrackerView({
             </div>
 
             {calLoading ? (
-              <div className="mt-4 flex items-center justify-center rounded-xl border border-[#E4DFD5] bg-white p-12 text-sm text-[#57534E] dark:border-[#252D28] dark:bg-[#161C18]">
+              <div className="card-surface mt-4 flex items-center justify-center rounded-2xl p-12 text-sm text-[#57534E] dark:text-[#A3A096]">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#14532D]" />
                 Loading Hijri calendar...
               </div>
             ) : (
-              <div className="mt-4 overflow-hidden rounded-xl border border-[#E4DFD5] bg-white dark:border-[#252D28] dark:bg-[#161C18]">
+              <div className="card-surface mt-4 overflow-hidden rounded-2xl">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#E4DFD5] bg-[#F8F6F1] text-[#57534E] dark:border-[#252D28] dark:bg-[#1B221E] dark:text-[#A3A096]">
                     <tr>
@@ -543,28 +542,28 @@ export function CalendarTrackerView({
             <h2 className="font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
               Sacred Islamic Dates
             </h2>
-            {ISLAMIC_EVENTS.map((ev) => (
+            {ISLAMIC_EVENTS.map((ev, idx) => (
               <div
                 key={ev.id}
-                className="rounded-lg border border-[#E4DFD5] bg-white p-4 dark:border-[#252D28] dark:bg-[#161C18]"
+                className={`${getPatternCardClass(idx + 3)} rounded-2xl p-4 text-white`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-semibold text-[#14532D] dark:text-[#34D399]">
+                    <p className="text-[11px] font-semibold text-[#E6CB8E]">
                       {ev.day} {ev.monthName}
                     </p>
-                    <h3 className="mt-0.5 text-sm font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+                    <h3 className="mt-0.5 text-sm font-semibold text-white">
                       {ev.title}
                     </h3>
                   </div>
-                  <span className="font-urdu text-sm text-[#57534E] dark:text-[#A3A096]" dir="rtl">
+                  <span className="font-urdu text-sm text-[#E6CB8E]" dir="rtl">
                     {ev.urduTitle}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] dark:text-[#A3A096]">
+                <p className="mt-1.5 text-xs leading-relaxed text-white/80">
                   {ev.significance}
                 </p>
-                <p className="mt-1.5 text-[11px] font-medium text-[#1C1917] dark:text-[#DFDBD1]">
+                <p className="mt-1.5 text-[11px] font-medium text-[#6EE7B7]">
                   Sunnah: {ev.recommended}
                 </p>
               </div>

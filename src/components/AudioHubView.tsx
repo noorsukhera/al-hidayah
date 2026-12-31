@@ -2,6 +2,7 @@ import { BookOpen, Download, Pause, Play, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AudioTrack, Qari } from '../types';
 import { getFullSurahMp3Url, getQariById, QARIS, SURAHS } from '../data/quranMeta';
+import { getPatternCardClass } from '../utils/cardTheme';
 
 interface AudioHubViewProps {
   selectedQariId: string;
@@ -93,26 +94,24 @@ export function AudioHubView({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {QARIS.map((qari) => {
+          {QARIS.map((qari, idx) => {
             const isSelected = qari.id === selectedQariId;
             return (
               <button
                 key={qari.id}
                 type="button"
                 onClick={() => onSelectQari(qari.id)}
-                className={`flex flex-col items-start rounded-lg border p-4 text-left transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'border-[#14532D] bg-[#14532D]/[0.05] dark:border-[#34D399] dark:bg-[#34D399]/[0.08]'
-                    : 'border-[#E4DFD5] bg-white hover:border-[#14532D]/40 dark:border-[#252D28] dark:bg-[#161C18] dark:hover:border-[#34D399]/40'
+                className={`${getPatternCardClass(idx)} card-emerald-hover relative flex flex-col items-start overflow-hidden rounded-2xl p-5 text-left text-white transition-all cursor-pointer ${
+                  isSelected ? 'ring-2 ring-[#34D399]' : ''
                 }`}
               >
-                <span className="font-arabic text-xl text-[#14532D] dark:text-[#34D399]">
+                <span className="font-arabic text-2xl text-[#E6CB8E]">
                   {qari.arabicName}
                 </span>
-                <span className="mt-1 text-sm font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+                <span className="mt-1.5 text-sm font-semibold text-white">
                   {qari.name}
                 </span>
-                <span className="mt-0.5 text-xs text-[#57534E] dark:text-[#A3A096]">
+                <span className="mt-0.5 text-xs text-white/80">
                   {qari.country} · {qari.style}
                 </span>
               </button>
@@ -140,12 +139,12 @@ export function AudioHubView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter Surahs..."
-              className="h-10 w-full rounded-md border border-[#E4DFD5] bg-white pl-10 pr-4 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#14532D] focus:outline-none dark:border-[#2C352F] dark:bg-[#161C18] dark:text-[#F0ECE3]"
+              className="h-10 w-full rounded-lg border border-[#E3DCCF] bg-[#FFFEFB] pl-10 pr-4 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#14532D] focus:outline-none dark:border-[#242E28] dark:bg-[#141B17] dark:text-[#F2EFE7]"
             />
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-[#E4DFD5] bg-white dark:border-[#252D28] dark:bg-[#161C18]">
+        <div className="card-surface overflow-hidden rounded-2xl">
           <div className="divide-y divide-[#E4DFD5]/70 dark:divide-[#252D28]">
             {filteredSurahs.map((surah) => {
               const isCurrent =

@@ -1,10 +1,12 @@
 import {
   Check,
+  ChevronDown,
   Copy,
   Download,
   Languages,
   Link2,
   Loader2,
+  Maximize2,
   Pause,
   Play,
   Repeat,
@@ -29,6 +31,15 @@ import {
   NAMES_OF_ALLAH,
 } from '../data/dailyEssentials';
 import { copyPermalink, getAllahNamePath, getDuaPath } from '../seo/routes';
+import { getCardMotifClass, getPatternCardClass } from '../utils/cardTheme';
+
+const DUA_CATEGORY_CARD_TONE: Record<string, string> = {
+  'Morning & Evening': 'card-amber',
+  'Home & Travel': 'card-teal',
+  'Distress & Healing': 'card-burgundy',
+  'Food & Gratitude': 'card-emerald',
+  'Forgiveness & Faith': 'card-sapphire',
+};
 
 function formatAudioTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -165,6 +176,18 @@ export function DailyEssentialsView({
   const [showUrduText, setShowUrduText] = useState(true);
   const [urduAudioEnabled, setUrduAudioEnabled] = useState(false);
   const [playingNameNum, setPlayingNameNum] = useState<number | null>(null);
+  const [isNamesFullScreen, setIsNamesFullScreen] = useState(false);
+  const [namesBgIndex, setNamesBgIndex] = useState(0);
+
+  const NAMES_BACKGROUNDS = useMemo(
+    () => [
+      '/src/assets/images/player_bg_night_courtyard_1797771087573.jpg',
+      '/src/assets/images/hero_quran_sanctuary_1797767938675.jpg',
+      '/src/assets/images/player_bg_crescent_arches_1797771086475.jpg',
+      '/src/assets/images/audio_acoustic_dome_1797767940782.jpg',
+    ],
+    []
+  );
 
   const activeQariTrack =
     ASMA_QARI_TRACKS.find((t) => t.id === selectedQariTrackId) || ASMA_QARI_TRACKS[0];
@@ -250,8 +273,52 @@ export function DailyEssentialsView({
       if (audio) audio.pause();
       setIsNamesPlaying(false);
       setIsNamesLoading(false);
+      setIsNamesFullScreen(false);
     }
   }, [activeTab, clearPendingTimersAndSpeech]);
+
+  // Rotate Islamic backdrops when full-screen 99 Names player is open
+  useEffect(() => {
+    if (!isNamesFullScreen) return;
+    const timer = window.setInterval(() => {
+      setNamesBgIndex((i) => (i + 1) % NAMES_BACKGROUNDS.length);
+    }, 9000);
+    return () => window.clearInterval(timer);
+  }, [isNamesFullScreen, NAMES_BACKGROUNDS.length]);
+
+  const togglePlayRef = useRef<() => void>(() => {});
+  const skipControlRef = useRef<(dir: -1 | 1) => void>(() => {});
+
+  // Sync lockscreen / browser MediaSession metadata + action handlers so 99 Names never displays Surah Al-Fatihah
+  useEffect(() => {
+    if (
+      activeTab !== 'names' ||
+      (!isNamesPlaying && playingNameNum === null && namesCurrentTime <= 0) ||
+      typeof navigator === 'undefined' ||
+      !('mediaSession' in navigator)
+    ) {
+      return;
+    }
+    const activeName = playingNameNum ? NAMES_OF_ALLAH[playingNameNum - 1] : null;
+    const title = activeName
+      ? `${activeName.number}. ${activeName.transliteration} — ${activeName.english}`
+      : '99 Names of Allah (Asma-ul-Husna)';
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title,
+        artist: activeQariTrack.label,
+        album: 'Al-Hidayah — Asma-ul-Husna',
+        artwork: [{ src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' }],
+      });
+      navigator.mediaSession.playbackState = isNamesPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => togglePlayRef.current());
+      navigator.mediaSession.setActionHandler('pause', () => togglePlayRef.current());
+      navigator.mediaSession.setActionHandler('previoustrack', () => skipControlRef.current(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => skipControlRef.current(1));
+    } catch {
+      // Ignore MediaSession errors in unsupported contexts
+    }
+  }, [activeTab, isNamesPlaying, playingNameNum, namesCurrentTime, activeQariTrack.label]);
 
   useEffect(() => {
     return () => {
@@ -489,6 +556,9 @@ export function DailyEssentialsView({
     setNamesCurrentTime(nextTime);
   };
 
+  togglePlayRef.current = handleTogglePlayAllNames;
+  skipControlRef.current = handleSkipControl;
+
   const handleJumpToName = (nameNumber: number) => {
     onSelectName?.(nameNumber);
     if (activeQariTrack.syncMode === 'timestamps' && activeQariTrack.startTimes) {
@@ -570,8 +640,13 @@ export function DailyEssentialsView({
     }
   };
 
+  const hasStickyNamesBar =
+    activeTab === 'names' &&
+    (isNamesPlaying || playingNameNum !== null || namesCurrentTime > 0) &&
+    !isNamesFullScreen;
+
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className={`mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 ${hasStickyNamesBar ? 'pb-28' : ''}`}>
       <header className="border-b border-[#E3DCCF] pb-8 dark:border-[#242E28]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7432] dark:text-[#D4B06A]">
           All-in-One Daily Islamic Toolkit · Arabic, English & Urdu
@@ -647,20 +722,24 @@ export function DailyEssentialsView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {filteredDuas.map((dua) => {
+            {filteredDuas.map((dua, idx) => {
               const isHighlighted = highlightedDuaId === dua.id;
+              const baseTone = DUA_CATEGORY_CARD_TONE[dua.category];
+              const toneClass = baseTone
+                ? `${baseTone} ${getCardMotifClass(idx)}`
+                : getPatternCardClass(idx);
               return (
               <article
                 key={dua.id}
                 id={`dua-${dua.id}`}
-                className={`card-interactive flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
-                  isHighlighted ? 'ring-2 ring-[#14532D] dark:ring-[#34D399]' : ''
+                className={`${toneClass} card-emerald-hover flex flex-col justify-between rounded-2xl p-6 text-white sm:p-7 ${
+                  isHighlighted ? 'ring-2 ring-[#34D399]' : ''
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+                      <p className="text-xs font-medium text-[#E6CB8E]">
                         {dua.category} · {dua.reference}
                       </p>
                       <button
@@ -669,7 +748,7 @@ export function DailyEssentialsView({
                           setHighlightedDuaId(dua.id);
                           onSelectDua?.(dua.id);
                         }}
-                        className="mt-1 text-left font-display text-2xl font-semibold text-[#1C1917] hover:text-[#14532D] dark:text-[#F0ECE3] dark:hover:text-[#34D399] cursor-pointer"
+                        className="mt-1 text-left font-display text-2xl font-semibold text-white hover:text-[#E6CB8E] cursor-pointer"
                       >
                         {dua.occasion}
                       </button>
@@ -680,10 +759,10 @@ export function DailyEssentialsView({
                         onClick={() => handleCopyLink(`dua-l-${dua.id}`, getDuaPath(dua.id))}
                         aria-label={`Copy link to ${dua.occasion} dua`}
                         title="Copy direct link"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-[#57534E] hover:bg-[#F2EEE6] dark:text-[#A3A096] dark:hover:bg-[#1F2722] cursor-pointer"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-white/75 hover:bg-white/15 hover:text-white cursor-pointer"
                       >
                         {copiedLinkId === `dua-l-${dua.id}` ? (
-                          <Check className="h-4 w-4 text-[#14532D] dark:text-[#34D399]" />
+                          <Check className="h-4 w-4 text-[#34D399]" />
                         ) : (
                           <Link2 className="h-4 w-4" />
                         )}
@@ -697,10 +776,10 @@ export function DailyEssentialsView({
                           )
                         }
                         aria-label={`Copy ${dua.occasion} dua`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-[#57534E] hover:bg-[#F2EEE6] dark:text-[#A3A096] dark:hover:bg-[#1F2722] cursor-pointer"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-white/75 hover:bg-white/15 hover:text-white cursor-pointer"
                       >
                         {copiedId === dua.id ? (
-                          <Check className="h-4 w-4 text-[#14532D] dark:text-[#34D399]" />
+                          <Check className="h-4 w-4 text-[#34D399]" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
@@ -708,16 +787,16 @@ export function DailyEssentialsView({
                     </div>
                   </div>
 
-                  <p className="mt-5 font-arabic text-right text-2xl leading-[2.2] text-[#1C1917] dark:text-[#F0ECE3]">
+                  <p className="mt-5 font-arabic text-right text-2xl leading-[2.2] text-[#ECFDF5]">
                     {dua.arabic}
                   </p>
-                  <p className="mt-3 text-xs italic text-[#57534E] dark:text-[#A3A096]">
+                  <p className="mt-3 text-xs italic text-white/75">
                     {dua.transliteration}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#2D2926] dark:text-[#E2DDD3]">
+                  <p className="mt-3 text-sm leading-relaxed text-white/90">
                     {dua.english}
                   </p>
-                  <p className="mt-3 font-urdu text-right text-lg text-[#44403C] dark:text-[#C7C2B7]">
+                  <p className="mt-3 font-urdu text-right text-lg text-[#E6CB8E]">
                     {dua.urdu}
                   </p>
                 </div>
@@ -789,8 +868,7 @@ export function DailyEssentialsView({
           />
 
           {/* Interactive Real Qari Audio Studio */}
-          <div className="card-emerald relative mb-8 overflow-hidden rounded-2xl p-6 text-white sm:p-8">
-            <div className="geometric-lattice pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
+          <div className="card-emerald motif-girih relative mb-8 overflow-hidden rounded-2xl p-6 text-white sm:p-8">
             <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
@@ -951,6 +1029,17 @@ export function DailyEssentialsView({
                   <option value={1} className="text-[#1C1917]">1.0x Normal</option>
                   <option value={1.25} className="text-[#1C1917]">1.25x Faster</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={() => setIsNamesFullScreen(true)}
+                  aria-label="Open Full-Screen 99 Names Player"
+                  title="Open Full-Screen Media Player"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer whitespace-nowrap"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Full Screen</span>
+                </button>
               </div>
             </div>
 
@@ -1110,18 +1199,16 @@ export function DailyEssentialsView({
                   id={`allah-name-${n.number}`}
                   type="button"
                   onClick={() => handleJumpToName(n.number)}
-                  className={`group flex items-center justify-between gap-4 rounded-2xl p-5 text-left transition-all cursor-pointer ${
-                    isActive
-                      ? 'card-emerald text-white'
-                      : 'card-interactive'
-                  }`}
+                  className={`${
+                    isActive ? 'card-emerald ring-2 ring-[#34D399]' : getPatternCardClass(n.number - 1)
+                  } card-emerald-hover group flex items-center justify-between gap-4 rounded-2xl p-5 text-left text-white transition-all cursor-pointer`}
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <span
                       className={`flex h-8 w-8 shrink-0 rotate-45 items-center justify-center rounded-[5px] border transition-colors ${
                         isActive
-                          ? 'border-[#E6CB8E]/60 bg-white/15 text-[#E6CB8E]'
-                          : 'border-[#E3DCCF] bg-[#F5F1E8] text-[#57534E] group-hover:border-[#14532D] group-hover:bg-[#14532D] group-hover:text-white dark:border-[#2C3730] dark:bg-[#1B241E] dark:text-[#A6A398] dark:group-hover:border-[#34D399] dark:group-hover:bg-[#34D399] dark:group-hover:text-[#0B120E]'
+                          ? 'border-[#34D399] bg-[#34D399] text-[#0A100D]'
+                          : 'border-[#D4B06A]/45 bg-white/10 text-[#E6CB8E] group-hover:border-[#E6CB8E] group-hover:bg-[#E6CB8E] group-hover:text-[#0A2B18]'
                       }`}
                     >
                       <span className="-rotate-45 text-[11px] font-semibold tabular-nums">
@@ -1130,46 +1217,264 @@ export function DailyEssentialsView({
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p
-                          className={`truncate font-sans text-sm font-semibold ${
-                            isActive ? 'text-white' : 'text-[#1C1917] dark:text-[#F2EFE7]'
-                          }`}
-                        >
+                        <p className="truncate font-sans text-sm font-semibold text-white group-hover:text-[#E6CB8E] transition-colors">
                           {n.transliteration}
                         </p>
                         <Volume2
                           className={`h-3.5 w-3.5 shrink-0 ${
                             isActive
-                              ? 'text-[#E6CB8E]'
-                              : 'text-[#78716C] opacity-40 group-hover:opacity-100'
+                              ? 'text-[#34D399]'
+                              : 'text-[#E6CB8E] opacity-55 group-hover:opacity-100'
                           }`}
                         />
                       </div>
-                      <p className={`text-xs ${isActive ? 'text-white/80' : 'text-[#57534E] dark:text-[#A6A398]'}`}>
+                      <p className="text-xs text-white/80">
                         {n.english}
                       </p>
                       {showUrduText && (
-                        <p
-                          className={`mt-1 font-urdu text-sm text-left ${
-                            isActive ? 'text-[#E6CB8E]' : 'text-[#44403C] dark:text-[#C7C2B7]'
-                          }`}
-                        >
+                        <p className="mt-1 font-urdu text-sm text-left text-[#E6CB8E]">
                           {n.urdu}
                         </p>
                       )}
                     </div>
                   </div>
-                  <span
-                    className={`font-arabic text-3xl shrink-0 ${
-                      isActive ? 'text-[#E6CB8E]' : 'text-[#14532D] dark:text-[#34D399]'
-                    }`}
-                  >
+                  <span className="font-arabic text-3xl shrink-0 text-[#E6CB8E]">
                     {n.arabic}
                   </span>
                 </button>
               );
             })}
           </div>
+          {/* Sticky Bottom Mini-Player while browsing 99 Names */}
+          {(isNamesPlaying || playingNameNum !== null || namesCurrentTime > 0) && !isNamesFullScreen && (
+            <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#E3DCCF] bg-[#FFFFFF]/98 backdrop-blur-md shadow-[0_-4px_24px_rgba(28,25,23,0.08)] dark:border-[#242E28] dark:bg-[#141A16]/98">
+              <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+                <button
+                  type="button"
+                  onClick={() => setIsNamesFullScreen(true)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer group"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14532D] text-[#E6CB8E] font-arabic text-base">
+                    {activePlayingNameObj ? activePlayingNameObj.arabic : 'الله'}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F2EFE7] dark:group-hover:text-[#34D399]">
+                      {activePlayingNameObj
+                        ? `${activePlayingNameObj.number}. ${activePlayingNameObj.transliteration} — ${activePlayingNameObj.english}`
+                        : '99 Names of Allah (Asma-ul-Husna)'}
+                    </p>
+                    <p className="truncate text-xs text-[#57534E] dark:text-[#A6A398]">
+                      {activeQariTrack.label} · Tap to open Full-Screen Player
+                    </p>
+                  </div>
+                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleSkipControl(-1)}
+                    aria-label="Previous Name"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#57534E] hover:bg-[#F2EEE6] dark:text-[#A6A398] dark:hover:bg-[#1F2722] cursor-pointer"
+                  >
+                    <SkipBack className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTogglePlayAllNames}
+                    aria-label={isNamesPlaying ? 'Pause 99 Names' : 'Play 99 Names'}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#14532D] text-white dark:bg-[#34D399] dark:text-[#0B120E] cursor-pointer"
+                  >
+                    {isNamesPlaying ? (
+                      <Pause className="h-4 w-4 fill-current" />
+                    ) : (
+                      <Play className="h-4 w-4 fill-current ml-0.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSkipControl(1)}
+                    aria-label="Next Name"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#57534E] hover:bg-[#F2EEE6] dark:text-[#A6A398] dark:hover:bg-[#1F2722] cursor-pointer"
+                  >
+                    <SkipForward className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsNamesFullScreen(true)}
+                    aria-label="Expand 99 Names Full-Screen Player"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#14532D] hover:bg-[#14532D]/10 dark:text-[#34D399] cursor-pointer"
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Full-Screen 99 Names Media Player Overlay */}
+          {isNamesFullScreen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="99 Names of Allah Full-Screen Media Player"
+              className="fixed inset-0 z-[60] flex flex-col justify-between overflow-y-auto bg-[#0A100D] text-white"
+            >
+              <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                {NAMES_BACKGROUNDS.map((src, idx) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ${
+                      idx === namesBgIndex ? 'opacity-100 animate-gentle-drift' : 'opacity-0'
+                    }`}
+                  />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/65 to-black/92" />
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8">
+                <button
+                  type="button"
+                  onClick={() => setIsNamesFullScreen(false)}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-medium text-white backdrop-blur-md hover:bg-white/20 cursor-pointer"
+                >
+                  <ChevronDown className="h-4 w-4" />
+                  Minimize Player
+                </button>
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E6CB8E]">
+                  Asma-ul-Husna · 99 Names of Allah
+                </span>
+                <button
+                  type="button"
+                  onClick={handleToggleUrduTranslation}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold backdrop-blur-md cursor-pointer ${
+                    urduAudioEnabled
+                      ? 'bg-[#34D399] text-[#0A100D]'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  {urduAudioEnabled ? 'Urdu Pause ON' : 'Urdu Pause'}
+                </button>
+              </div>
+
+              <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-6 text-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
+                  {activeQariTrack.label}
+                </p>
+                {activePlayingNameObj ? (
+                  <>
+                    <p className="mt-6 font-arabic text-7xl text-[#ECFDF5] sm:text-8xl">
+                      {activePlayingNameObj.arabic}
+                    </p>
+                    <h2 className="mt-4 font-display text-4xl font-semibold text-white sm:text-5xl">
+                      {activePlayingNameObj.number}. {activePlayingNameObj.transliteration}
+                    </h2>
+                    <p className="mt-2 text-lg text-white/85">{activePlayingNameObj.english}</p>
+                    {showUrduText && (
+                      <p className="mt-3 font-urdu text-2xl text-[#E6CB8E]">
+                        {activePlayingNameObj.urdu}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-6 font-arabic text-7xl text-[#E6CB8E]">أَسْمَاءُ اللَّهِ الْحُسْنَى</p>
+                    <h2 className="mt-4 font-display text-4xl font-semibold text-white">
+                      99 Names of Allah
+                    </h2>
+                    <p className="mt-2 text-sm text-white/80">{activeQariTrack.subtitle}</p>
+                  </>
+                )}
+
+                <div className="mt-8 w-full">
+                  <input
+                    type="range"
+                    min={0}
+                    max={namesDuration > 0 ? namesDuration : 100}
+                    step={0.25}
+                    value={namesDuration > 0 ? namesCurrentTime : 0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (audioRef.current && namesDuration > 0) {
+                        lastUrduNameRef.current = null;
+                        audioRef.current.currentTime = val;
+                        setNamesCurrentTime(val);
+                        if (activeQariTrack.syncMode === 'timestamps' && activeQariTrack.startTimes) {
+                          const matched = findNameNumberAtTime(val, activeQariTrack.startTimes);
+                          setPlayingNameNum(matched);
+                          setIsInIntro(matched === null);
+                        }
+                      }
+                    }}
+                    aria-label="Seek 99 Names audio"
+                    className="w-full cursor-pointer accent-[#34D399]"
+                  />
+                  <div className="mt-1.5 flex justify-between text-xs text-white/75 tabular-nums">
+                    <span>{formatAudioTime(namesCurrentTime)}</span>
+                    <span>
+                      {namesDuration > 0 ? formatAudioTime(namesDuration) : activeQariTrack.durationHint}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSkipControl(-1)}
+                    aria-label="Previous Name"
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  >
+                    <SkipBack className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTogglePlayAllNames}
+                    aria-label={isNamesPlaying ? 'Pause' : 'Play'}
+                    className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#34D399] text-[#0A100D] shadow-lg hover:scale-105 transition-transform cursor-pointer"
+                  >
+                    {isNamesPlaying ? (
+                      <Pause className="h-7 w-7 fill-current" />
+                    ) : (
+                      <Play className="h-7 w-7 fill-current ml-0.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSkipControl(1)}
+                    aria-label="Next Name"
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  >
+                    <SkipForward className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNamesRepeatAll((r) => !r)}
+                    aria-label="Toggle Repeat"
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full cursor-pointer ${
+                      namesRepeatAll ? 'bg-[#34D399] text-[#0A100D]' : 'bg-white/15 hover:bg-white/25'
+                    }`}
+                  >
+                    <Repeat className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopNamesAudio();
+                      setIsNamesFullScreen(false);
+                    }}
+                    aria-label="Stop"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  >
+                    <Square className="h-4 w-4 fill-current" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative z-10 border-t border-white/10 bg-black/40 px-4 py-3 text-center text-xs text-white/70">
+                Al-Hidayah Audio Studio · Pure Qari Recitation
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1193,14 +1498,14 @@ export function DailyEssentialsView({
             ))}
           </div>
 
-          <div className="card-surface rounded-2xl p-8 text-center">
-            <p className="font-arabic text-5xl text-[#14532D] dark:text-[#34D399]">
+          <div className="card-teal rounded-2xl p-8 text-center text-white">
+            <p className="font-arabic text-5xl text-[#E6CB8E]">
               {activeDhikr.arabic}
             </p>
-            <p className="mt-3 text-sm font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+            <p className="mt-3 text-sm font-semibold text-white">
               {activeDhikr.english}
             </p>
-            <p className="mt-1 font-urdu text-lg text-[#57534E] dark:text-[#A3A096]">
+            <p className="mt-1 font-urdu text-lg text-white/85">
               {activeDhikr.urdu}
             </p>
 
@@ -1217,7 +1522,7 @@ export function DailyEssentialsView({
                     navigator.vibrate(15);
                   }
                 }}
-                className="mx-auto flex h-44 w-44 flex-col items-center justify-center rounded-full border-4 border-[#14532D]/20 bg-[#14532D] text-white shadow-lg transition-transform active:scale-95 hover:bg-[#166534] dark:border-[#34D399]/30 dark:bg-[#34D399] dark:text-[#0A100D] cursor-pointer select-none"
+                className="mx-auto flex h-44 w-44 flex-col items-center justify-center rounded-full border-4 border-[#E6CB8E]/45 bg-[#34D399] text-[#0A100D] shadow-lg transition-transform active:scale-95 hover:bg-[#6EE7B7] cursor-pointer select-none"
               >
                 <span className="font-display text-6xl font-semibold tabular-nums leading-none">
                   {currentCount}
@@ -1229,18 +1534,18 @@ export function DailyEssentialsView({
             </div>
 
             <div className="mx-auto mt-6 max-w-xs">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EBE6DF] dark:bg-[#252D28]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full bg-[#14532D] transition-all duration-200 dark:bg-[#34D399]"
+                  className="h-full bg-[#E6CB8E] transition-all duration-200"
                   style={{ width: `${targetPct}%` }}
                 />
               </div>
-              <div className="mt-3 flex items-center justify-between text-xs text-[#57534E] dark:text-[#A3A096] tabular-nums">
+              <div className="mt-3 flex items-center justify-between text-xs text-white/80 tabular-nums">
                 <span>Total saved: {lifetimeTotal}</span>
                 <button
                   type="button"
                   onClick={() => setCounts((prev) => ({ ...prev, [activeDhikr.id]: 0 }))}
-                  className="inline-flex items-center gap-1 font-medium hover:text-[#14532D] dark:hover:text-[#34D399] cursor-pointer"
+                  className="inline-flex items-center gap-1 font-medium text-[#E6CB8E] hover:underline cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset counter
@@ -1254,8 +1559,8 @@ export function DailyEssentialsView({
       {/* Tab 4: Zakat Calculator */}
       {activeTab === 'zakat' && (
         <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-7">
-            <div className="flex items-center justify-between gap-4 border-b border-[#E4DFD5] pb-4 dark:border-[#252D28]">
+          <div className="card-surface rounded-2xl p-6 sm:p-7 lg:col-span-7">
+            <div className="flex items-center justify-between gap-4 border-b border-[#E3DCCF] pb-4 dark:border-[#242E28]">
               <div>
                 <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
                   Annual Assets & Liabilities
@@ -1308,29 +1613,29 @@ export function DailyEssentialsView({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <div>
-              <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+          <div className="card-emerald motif-muqarnas relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white sm:p-7 lg:col-span-5">
+            <div className="relative z-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E6CB8E]">
                 Zakat Calculation Summary
               </p>
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Total Zakatable Assets</dt>
-                  <dd className="font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+                  <dt className="text-white/75">Total Zakatable Assets</dt>
+                  <dd className="font-semibold text-white tabular-nums">
                     {nisabInfo.symbol}
                     {totalAssets.toLocaleString()}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Net Wealth After Debts</dt>
-                  <dd className="font-semibold text-[#1C1917] dark:text-[#F0ECE3] tabular-nums">
+                  <dt className="text-white/75">Net Wealth After Debts</dt>
+                  <dd className="font-semibold text-white tabular-nums">
                     {nisabInfo.symbol}
                     {netWealth.toLocaleString()}
                   </dd>
                 </div>
-                <div className="flex justify-between border-b border-[#E4DFD5] pb-3 dark:border-[#252D28]">
-                  <dt className="text-[#57534E] dark:text-[#A3A096]">Approx. Silver Nisab</dt>
-                  <dd className="text-[#57534E] dark:text-[#A3A096] tabular-nums">
+                <div className="flex justify-between border-b border-white/15 pb-3">
+                  <dt className="text-white/75">Approx. Silver Nisab</dt>
+                  <dd className="text-white/85 tabular-nums">
                     {nisabInfo.symbol}
                     {nisabInfo.silverNisab.toLocaleString()}
                   </dd>
@@ -1338,14 +1643,14 @@ export function DailyEssentialsView({
               </dl>
 
               <div className="mt-5">
-                <p className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+                <p className="text-xs font-medium text-[#E6CB8E]">
                   Estimated Annual Zakat Due (2.5%)
                 </p>
-                <p className="mt-1 font-display text-5xl font-semibold text-[#14532D] dark:text-[#34D399] tabular-nums">
+                <p className="mt-1 font-display text-5xl font-semibold text-white tabular-nums">
                   {nisabInfo.symbol}
                   {zakatDue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </p>
-                <p className="mt-2 text-xs text-[#57534E] dark:text-[#A3A096]">
+                <p className="mt-2 text-xs text-white/80">
                   {isEligible
                     ? 'Your net wealth meets or exceeds the approximate Nisab threshold.'
                     : 'Below approximate Nisab threshold; Zakat is not currently obligatory.'}
@@ -1362,7 +1667,7 @@ export function DailyEssentialsView({
                 setInvestments('');
                 setLiabilities('');
               }}
-              className="mt-6 w-full rounded-md border border-[#E4DFD5] py-2 text-xs font-medium text-[#57534E] hover:bg-[#F8F6F1] dark:border-[#2C352F] dark:text-[#A3A096] cursor-pointer"
+              className="relative z-10 mt-6 w-full rounded-lg border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
             >
               Reset Calculator
             </button>
@@ -1421,17 +1726,17 @@ export function DailyEssentialsView({
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#E4DFD5] bg-white p-6 dark:border-[#252D28] dark:bg-[#161C18] lg:col-span-5">
-            <h2 className="font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F0ECE3]">
+          <div className="card-sapphire rounded-2xl p-6 text-white lg:col-span-5">
+            <h2 className="font-display text-3xl font-semibold text-white">
               Steps of Wudu (Ablution)
             </h2>
             <ol className="mt-4 space-y-3">
               {WUDU_STEPS.map((step, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-3 text-xs leading-relaxed text-[#332E2A] dark:text-[#DFDBD1]"
+                  className="flex items-start gap-3 text-xs leading-relaxed text-white/90"
                 >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#14532D]/10 text-[11px] font-semibold text-[#14532D] dark:bg-[#34D399]/15 dark:text-[#34D399] tabular-nums">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#D4B06A]/40 bg-white/10 text-[11px] font-semibold text-[#E6CB8E] tabular-nums">
                     {i + 1}
                   </span>
                   <span>{step}</span>

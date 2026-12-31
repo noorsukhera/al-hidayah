@@ -271,7 +271,7 @@ export default function App() {
     window.dispatchEvent(new CustomEvent('alhidayah:audio-claim', { detail: { owner: 'quran' } }));
   }, []);
 
-  // Pause Quran player cleanly if another player (e.g., 99 Names) starts
+  // Clear Quran player & close studio cleanly if another player (e.g., 99 Names or Tajweed) starts
   useEffect(() => {
     const onClaim = (ev: Event) => {
       const owner = (ev as CustomEvent<{ owner?: string }>).detail?.owner;
@@ -279,11 +279,21 @@ export default function App() {
         playSessionRef.current += 1;
         isSwitchingTrackRef.current = false;
         const audio = audioRef.current;
-        if (audio && !audio.paused) {
+        if (audio) {
           audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
         }
+        trackRef.current = null;
+        ayahPlaylistRef.current = [];
+        setTrack(null);
+        setAyahPlaylist([]);
+        setPlayerExpanded(false);
         setIsPlaying(false);
         setIsLoadingAudio(false);
+        setAudioError(null);
+        setCurrentTime(0);
+        setDuration(0);
       }
     };
     window.addEventListener('alhidayah:audio-claim', onClaim);
@@ -607,7 +617,36 @@ export default function App() {
   }, [handlePlayAyah, handlePlayFullSurah]);
 
   const handleNextRef = useRef(handleNext);
+  const handlePrevRef = useRef(handlePrev);
+  const handleTogglePlayRef = useRef(handleTogglePlayPause);
   useEffect(() => { handleNextRef.current = handleNext; }, [handleNext]);
+  useEffect(() => { handlePrevRef.current = handlePrev; }, [handlePrev]);
+  useEffect(() => { handleTogglePlayRef.current = handleTogglePlayPause; }, [handleTogglePlayPause]);
+
+  // Sync OS/Browser lockscreen MediaSession metadata when Quran audio is active
+  useEffect(() => {
+    if (!track || typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const qari = getQariById(track.qariId);
+    const title =
+      track.mode === 'ayah' && track.ayahNumberInSurah
+        ? `Surah ${track.surahEnglishName} (${track.surahNumber}:${track.ayahNumberInSurah})`
+        : `${track.surahNumber}. Surah ${track.surahEnglishName}`;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title,
+        artist: qari.name,
+        album: 'Al-Hidayah — Holy Quran',
+        artwork: [{ src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' }],
+      });
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => handleTogglePlayRef.current());
+      navigator.mediaSession.setActionHandler('pause', () => handleTogglePlayRef.current());
+      navigator.mediaSession.setActionHandler('previoustrack', () => handlePrevRef.current());
+      navigator.mediaSession.setActionHandler('nexttrack', () => handleNextRef.current());
+    } catch {
+      // Ignore MediaSession unsupported action errors
+    }
+  }, [track, isPlaying]);
 
   const handleOpenStudio = useCallback(() => {
     if (!trackRef.current) {

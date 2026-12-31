@@ -115,9 +115,13 @@
 }
 
 .card-emerald {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.8' opacity='0.18'%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
   background-image:
+    var(--card-pattern),
     radial-gradient(120% 90% at 100% 0%, rgba(212, 176, 106, 0.18) 0%, transparent 55%),
     linear-gradient(145deg, #14532D 0%, #0E3D21 55%, #0A2B18 100%);
+  background-size: var(--card-pattern-size), auto, auto;
   border: 1px solid rgba(212, 176, 106, 0.28);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.08) inset,
@@ -128,22 +132,142 @@
     box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.card-sapphire {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(30 36 36)'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(60 36 36)'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='72' cy='0' r='10'/%3E%3Ccircle cx='0' cy='72' r='10'/%3E%3Ccircle cx='72' cy='72' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 72px 72px;
+  background-image:
+    var(--card-pattern),
+    radial-gradient(120% 90% at 100% 0%, rgba(212, 176, 106, 0.16) 0%, transparent 55%),
+    linear-gradient(145deg, #173F66 0%, #102D4B 55%, #0A1E34 100%);
+  background-size: var(--card-pattern-size), auto, auto;
+  border: 1px solid rgba(212, 176, 106, 0.28);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px -20px rgba(10, 30, 52, 0.55);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-teal {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='64' cy='0' r='20'/%3E%3Ccircle cx='0' cy='64' r='20'/%3E%3Ccircle cx='64' cy='64' r='20'/%3E%3Cpath d='M32 12 Q42 32 32 52 Q22 32 32 12 Z M12 32 Q32 42 52 32 Q32 22 12 32 Z'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+  background-image:
+    var(--card-pattern),
+    radial-gradient(120% 90% at 100% 0%, rgba(212, 176, 106, 0.16) 0%, transparent 55%),
+    linear-gradient(145deg, #125853 0%, #0D423E 55%, #082D2B 100%);
+  background-size: var(--card-pattern-size), auto, auto;
+  border: 1px solid rgba(212, 176, 106, 0.28);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px -20px rgba(8, 45, 43, 0.55);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-burgundy {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' viewBox='0 0 56 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.8' opacity='0.19'%3E%3Cpath d='M4 32 L4 18 Q4 6 28 2 Q52 6 52 18 L52 32 M12 32 L12 20 Q12 11 28 8 Q44 11 44 20 L44 32 M0 32 H56 M0 64 H56 M0 34 Q24 38 24 50 L24 64 M0 40 Q16 43 16 52 L16 64 M56 34 Q32 38 32 50 L32 64 M56 40 Q40 43 40 52 L40 64'/%3E%3Ccircle cx='28' cy='21' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 56px 64px;
+  background-image:
+    var(--card-pattern),
+    radial-gradient(120% 90% at 100% 0%, rgba(212, 176, 106, 0.16) 0%, transparent 55%),
+    linear-gradient(145deg, #5F2134 0%, #461625 55%, #300E19 100%);
+  background-size: var(--card-pattern-size), auto, auto;
+  border: 1px solid rgba(212, 176, 106, 0.28);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px -20px rgba(48, 14, 25, 0.55);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-amber {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E6CB8E' stroke-width='0.75' opacity='0.19'%3E%3Cpolygon points='22,10 42,10 54,22 54,42 42,54 22,54 10,42 10,22'/%3E%3Cpath d='M32 14 C37 22 42 27 50 32 C42 37 37 42 32 50 C27 42 22 37 14 32 C22 27 27 22 32 14 Z'/%3E%3Cpath d='M0 10 H10 V0 M54 0 V10 H64 M0 54 H10 V64 M54 64 V54 H64 M32 0 V10 M32 54 V64 M0 32 H10 M54 32 H64'/%3E%3Ccircle cx='32' cy='32' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+  background-image:
+    var(--card-pattern),
+    radial-gradient(120% 90% at 100% 0%, rgba(230, 203, 142, 0.18) 0%, transparent 55%),
+    linear-gradient(145deg, #6B4419 0%, #4E3111 55%, #37220B 100%);
+  background-size: var(--card-pattern-size), auto, auto;
+  border: 1px solid rgba(212, 176, 106, 0.32);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px -20px rgba(55, 34, 11, 0.55);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .card-emerald-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(212, 176, 106, 0.52);
+  border-color: rgba(212, 176, 106, 0.55);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.12) inset,
-    0 22px 46px -20px rgba(10, 43, 24, 0.65);
+    0 22px 46px -20px rgba(10, 43, 24, 0.68);
 }
 
 .dark .card-emerald {
   background-image:
+    var(--card-pattern),
     radial-gradient(120% 90% at 100% 0%, rgba(212, 176, 106, 0.14) 0%, transparent 55%),
     linear-gradient(145deg, #174429 0%, #102F1D 58%, #0B2114 100%);
+  background-size: var(--card-pattern-size), auto, auto;
   border-color: rgba(52, 211, 153, 0.24);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 18px 44px -20px rgba(0, 0, 0, 0.78);
+}
+
+/* 9 distinct Islamic geometric & architectural motif patterns */
+.motif-rub-el-hizb {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.8' opacity='0.18'%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+}
+
+.motif-mashrabiya {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E6CB8E' stroke-width='0.75' opacity='0.19'%3E%3Cpolygon points='22,10 42,10 54,22 54,42 42,54 22,54 10,42 10,22'/%3E%3Cpath d='M32 14 C37 22 42 27 50 32 C42 37 37 42 32 50 C27 42 22 37 14 32 C22 27 27 22 32 14 Z'/%3E%3Cpath d='M0 10 H10 V0 M54 0 V10 H64 M0 54 H10 V64 M54 64 V54 H64 M32 0 V10 M32 54 V64 M0 32 H10 M54 32 H64'/%3E%3Ccircle cx='32' cy='32' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+}
+
+.motif-arabesque {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='64' cy='0' r='20'/%3E%3Ccircle cx='0' cy='64' r='20'/%3E%3Ccircle cx='64' cy='64' r='20'/%3E%3Cpath d='M32 12 Q42 32 32 52 Q22 32 32 12 Z M12 32 Q32 42 52 32 Q32 22 12 32 Z'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+}
+
+.motif-mihrab {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' viewBox='0 0 56 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.8' opacity='0.19'%3E%3Cpath d='M4 32 L4 18 Q4 6 28 2 Q52 6 52 18 L52 32 M12 32 L12 20 Q12 11 28 8 Q44 11 44 20 L44 32 M0 32 H56 M0 64 H56 M0 34 Q24 38 24 50 L24 64 M0 40 Q16 43 16 52 L16 64 M56 34 Q32 38 32 50 L32 64 M56 40 Q40 43 40 52 L40 64'/%3E%3Ccircle cx='28' cy='21' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 56px 64px;
+}
+
+.motif-rosette {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(30 36 36)'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(60 36 36)'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='72' cy='0' r='10'/%3E%3Ccircle cx='0' cy='72' r='10'/%3E%3Ccircle cx='72' cy='72' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 72px 72px;
+}
+
+.motif-muqarnas {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.19'%3E%3Cpolygon points='24,2 46,24 24,46 2,24'/%3E%3Cpolygon points='24,10 38,24 24,38 10,24'/%3E%3Cpolygon points='24,17 31,24 24,31 17,24'/%3E%3Cpath d='M0 12 L12 0 M36 0 L48 12 M0 36 L12 48 M36 48 L48 36'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 52px 52px;
+}
+
+.motif-kufic {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.85' opacity='0.17'%3E%3Cpath d='M0 16 H16 V0 M48 0 V16 H64 M0 48 H16 V64 M48 64 V48 H64 M16 16 H48 V48 H16 Z M26 26 H38 V38 H26 Z M32 0 V16 M32 48 V64 M0 32 H16 M48 32 H64'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 64px 64px;
+}
+
+.motif-trellis {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Cpath d='M0 0 L56 56 M56 0 L0 56 M28 0 L56 28 L28 56 L0 28 Z'/%3E%3Cpolygon points='28,16 32,24 40,28 32,32 28,40 24,32 16,28 24,24'/%3E%3Ccircle cx='28' cy='28' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 56px 56px;
+}
+
+.motif-girih {
+  --card-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4B06A' stroke-width='0.75' opacity='0.18'%3E%3Cpolygon points='27,8 45,8 64,27 64,45 45,64 27,64 8,45 8,27'/%3E%3Cpolygon points='36,4 58,14 68,36 58,58 36,68 14,58 4,36 14,14'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3Cpath d='M0 27 H8 M64 27 H72 M0 45 H8 M64 45 H72 M27 0 V8 M27 64 V72 M45 0 V8 M45 64 V72'/%3E%3C/g%3E%3C/svg%3E");
+  --card-pattern-size: 72px 72px;
 }
 
 /* Whisper-subtle 8-point geometric Islamic star lattice */

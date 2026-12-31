@@ -21,6 +21,7 @@ import {
 import { ISLAMIC_TOPICS, TOPIC_CATEGORIES } from '../data/islamicTopics';
 import { fetchTopicVerses } from '../services/quranApi';
 import { copyPermalink, getTopicPath } from '../seo/routes';
+import { getPatternCardClass } from '../utils/cardTheme';
 
 interface TopicsViewProps {
   settings: ReaderSettings;
@@ -402,7 +403,7 @@ export function TopicsView({
 
       {/* Topics Grid */}
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredTopics.map((topic) => {
+        {filteredTopics.map((topic, idx) => {
           const categoryLabel =
             TOPIC_CATEGORIES.find((c) => c.id === topic.category)?.label ?? topic.category;
           return (
@@ -413,30 +414,30 @@ export function TopicsView({
                 setActiveTopic(topic);
                 onTopicChange?.(topic.id);
               }}
-              className="group flex flex-col justify-between rounded-lg border border-[#E4DFD5] bg-white p-6 text-left transition-colors hover:border-[#14532D]/45 dark:border-[#252D28] dark:bg-[#161C18] dark:hover:border-[#34D399]/45 cursor-pointer"
+              className={`${getPatternCardClass(idx)} card-emerald-hover group flex flex-col justify-between rounded-2xl p-6 text-left text-white cursor-pointer`}
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs font-medium text-[#57534E] dark:text-[#A3A096]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E]">
                     {categoryLabel}
                   </span>
-                  <span className="font-arabic text-xl text-[#14532D] dark:text-[#34D399] leading-none">
+                  <span className="font-arabic text-xl text-[#E6CB8E] leading-none">
                     {topic.arabicTitle}
                   </span>
                 </div>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-[#1C1917] group-hover:text-[#14532D] dark:text-[#F0ECE3] dark:group-hover:text-[#34D399]">
+                <h2 className="mt-2.5 font-display text-2xl font-semibold text-white group-hover:text-[#E6CB8E] transition-colors">
                   {topic.title}
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#57534E] dark:text-[#A3A096]">
+                <p className="mt-2 text-xs leading-relaxed text-white/80">
                   {topic.summary}
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-[#E4DFD5]/70 pt-3.5 text-xs dark:border-[#252D28]">
-                <span className="text-[#57534E] dark:text-[#A3A096] tabular-nums">
+              <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3.5 text-xs">
+                <span className="text-white/75 tabular-nums">
                   {topic.references.length} Ayahs
                 </span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#14532D] dark:text-[#34D399]">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#6EE7B7] group-hover:text-white">
                   Read Verses
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
@@ -447,7 +448,7 @@ export function TopicsView({
       </div>
 
       {filteredTopics.length === 0 && (
-        <div className="mt-8 rounded-lg border border-[#E4DFD5] bg-white p-10 text-center dark:border-[#252D28] dark:bg-[#161C18]">
+        <div className="card-surface mt-8 rounded-2xl p-10 text-center">
           <p className="text-sm text-[#57534E] dark:text-[#A3A096]">
             No topics matched “{searchQuery}”.
           </p>

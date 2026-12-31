@@ -851,8 +851,7 @@ export function PrayerQiblaView() {
 
       {/* Hero Row: Next Prayer Countdown + Sacred Day & Night Times */}
       <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="card-emerald relative overflow-hidden rounded-2xl p-7 text-white sm:p-8 lg:col-span-7">
-          <div className="geometric-lattice pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="card-emerald motif-rub-el-hizb relative overflow-hidden rounded-2xl p-7 text-white sm:p-8 lg:col-span-7">
           <div className="relative z-10 flex h-full flex-col justify-between gap-6">
             <div className="flex flex-wrap items-start justify-between gap-6">
               <div>
@@ -908,18 +907,18 @@ export function PrayerQiblaView() {
         </div>
 
         {/* Sacred Day & Night Benchmarks */}
-        <div className="card-surface flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-5">
+        <div className="card-sapphire flex flex-col justify-between rounded-2xl p-6 text-white sm:p-7 lg:col-span-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7432] dark:text-[#D4B06A]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E6CB8E]">
               Fasting & Night Benchmarks
             </p>
-            <h3 className="mt-1 font-display text-3xl font-semibold text-[#1C1917] dark:text-[#F2EFE7]">
+            <h3 className="mt-1 font-display text-3xl font-semibold text-white">
               Day & Qiyam Windows
             </h3>
           </div>
 
           {spiritualTimes ? (
-            <dl className="mt-5 divide-y divide-[#E3DCCF] text-sm dark:divide-[#242E28]">
+            <dl className="mt-5 divide-y divide-white/15 text-sm">
               {[
                 { label: 'Suhoor Ends (Fajr)', value: spiritualTimes.suhoorEnds, hint: 'Dawn fast start' },
                 { label: 'Ishraq Window', value: spiritualTimes.ishraq, hint: '15 min after sunrise' },
@@ -930,17 +929,17 @@ export function PrayerQiblaView() {
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-4 py-2.5">
                   <div>
-                    <dt className="font-medium text-[#1C1917] dark:text-[#F2EFE7]">{row.label}</dt>
-                    <dd className="text-[11px] text-[#78716C] dark:text-[#8E8B82]">{row.hint}</dd>
+                    <dt className="font-medium text-white">{row.label}</dt>
+                    <dd className="text-[11px] text-white/70">{row.hint}</dd>
                   </div>
-                  <dd className="font-mono text-sm font-semibold text-[#14532D] tabular-nums dark:text-[#34D399]">
+                  <dd className="font-mono text-sm font-semibold text-[#E6CB8E] tabular-nums">
                     {row.value}
                   </dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <div className="flex flex-1 items-center justify-center py-10 text-xs text-[#78716C]">
+            <div className="flex flex-1 items-center justify-center py-10 text-xs text-white/70">
               Loading benchmarks...
             </div>
           )}
@@ -967,67 +966,51 @@ export function PrayerQiblaView() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {prayerCards.map(({ name, arabic, time, subtitle, Icon }) => {
               const isNext = nextPrayerInfo?.name === name;
+              const PRAYER_TONE: Record<string, string> = {
+                Fajr: 'card-sapphire motif-rosette',
+                Sunrise: 'card-amber motif-mashrabiya',
+                Dhuhr: 'card-teal motif-arabesque',
+                Asr: 'card-amber motif-trellis',
+                Maghrib: 'card-burgundy motif-mihrab',
+                Isha: 'card-sapphire motif-girih',
+              };
+              const toneClass = isNext ? 'card-emerald motif-muqarnas ring-2 ring-[#34D399]' : (PRAYER_TONE[name] ?? 'card-emerald');
               return (
                 <article
                   key={name}
-                  className={`relative overflow-hidden rounded-2xl p-6 transition-all ${
-                    isNext ? 'card-emerald text-white' : 'card-interactive'
-                  }`}
+                  className={`${toneClass} card-emerald-hover relative overflow-hidden rounded-2xl p-6 text-white transition-all`}
                 >
-                  {isNext && (
-                    <div className="geometric-lattice pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
-                  )}
                   <div className="relative z-10 flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${
                           isNext
-                            ? 'bg-white/15 text-[#E6CB8E]'
-                            : 'bg-[#F1ECE2] text-[#14532D] dark:bg-[#1C2620] dark:text-[#34D399]'
+                            ? 'border-[#34D399] bg-[#34D399] text-[#0A100D]'
+                            : 'border-[#D4B06A]/35 bg-white/10 text-[#E6CB8E]'
                         }`}
                       >
                         <Icon className="h-5 w-5" />
                       </span>
                       <div>
-                        <p
-                          className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                            isNext ? 'text-[#E6CB8E]' : 'text-[#78716C] dark:text-[#8E8B82]'
-                          }`}
-                        >
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CB8E]">
                           {isNext ? 'Next Prayer' : subtitle.split(' · ')[0]}
                         </p>
-                        <h3
-                          className={`font-display text-2xl font-semibold leading-tight ${
-                            isNext ? 'text-white' : 'text-[#1C1917] dark:text-[#F2EFE7]'
-                          }`}
-                        >
+                        <h3 className="font-display text-2xl font-semibold leading-tight text-white">
                           {name}
                         </h3>
                       </div>
                     </div>
 
-                    <span
-                      className={`font-arabic text-2xl leading-none ${
-                        isNext ? 'text-[#E6CB8E]/90' : 'text-[#9A7432] dark:text-[#D4B06A]'
-                      }`}
-                    >
+                    <span className="font-arabic text-2xl leading-none text-[#E6CB8E]">
                       {arabic}
                     </span>
                   </div>
 
-                  <div className="relative z-10 mt-6 flex items-baseline justify-between gap-2 border-t pt-4 border-current/10">
-                    <p
-                      className={`font-mono text-2xl font-semibold tabular-nums ${
-                        isNext ? 'text-white' : 'text-[#1C1917] dark:text-[#F2EFE7]'
-                      }`}
-                    >
+                  <div className="relative z-10 mt-6 flex items-baseline justify-between gap-2 border-t border-white/15 pt-4">
+                    <p className="font-mono text-2xl font-semibold text-white tabular-nums">
                       {format12h(time)}
                     </p>
-                    <p
-                      className={`text-xs ${
-                        isNext ? 'text-white/80' : 'text-[#78716C] dark:text-[#8E8B82]'
-                      }`}
-                    >
+                    <p className="text-xs text-white/80">
                       {subtitle.split(' · ')[1] || ''}
                     </p>
                   </div>

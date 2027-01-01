@@ -307,6 +307,16 @@ export const MASNOON_DUAS: MasnoonDua[] = [
     urdu: 'اے اللہ! بے شک تو معاف کرنے والا ہے اور معاف کرنے کو پسند فرماتا ہے، پس مجھے معاف فرما دے۔',
     reference: 'Jami at-Tirmidhi 3513',
   },
+  {
+    id: 'dua-qunoot',
+    occasion: 'Qunoot — Witr Prayer',
+    category: 'Forgiveness & Faith',
+    arabic: 'اللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِي عَلَيْكَ الْخَيْرَ وَنَشْكُرُكَ وَلَا نَكْفُرُكَ وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ، اللَّهُمَّ إِيَّاكَ نَعْبُدُ وَلَكَ نُصَلِّي وَنَسْجُدُ وَإِلَيْكَ نَسْعَى وَنَحْفِدُ وَنَرْجُو رَحْمَتَكَ وَنَخْشَى عَذَابَكَ إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ',
+    transliteration: 'Allahumma inna nasta‘inuka wa nastaghfiruka wa nu’minu bika wa natawakkalu ‘alaika wa nuthni ‘alaikal-khair, wa nashkuruka wa la nakfuruka, wa nakhla‘u wa natruku man yafjuruk. Allahumma iyyaka na‘budu, wa laka nusalli wa nasjudu, wa ilaika nas‘a wa nahfidu, wa narju rahmataka, wa nakhsha ‘adhabaka, inna ‘adhabaka bil-kuffari mulhiq',
+    english: 'O Allah, we ask You for help and seek Your forgiveness, we believe in You and rely on You, and we praise You with all good. We thank You and are not ungrateful to You, and we cast off and leave whoever disobeys You. O Allah, You alone we worship, to You we pray and prostrate, and towards You we hasten and strive. We hope for Your mercy and fear Your punishment; Your punishment will surely reach the disbelievers.',
+    urdu: 'اے اللہ! ہم تجھ سے مدد مانگتے ہیں اور تجھ سے بخشش چاہتے ہیں، تجھ پر ایمان لاتے ہیں اور تجھ پر بھروسہ کرتے ہیں، اور تیری اچھی تعریف کرتے ہیں، ہم تیرا شکر ادا کرتے ہیں اور تیری ناشکری نہیں کرتے، اور جو تیری نافرمانی کرے اسے ہم الگ کرتے اور چھوڑ دیتے ہیں۔ اے اللہ! ہم تیری ہی عبادت کرتے ہیں، تیرے ہی لیے نماز پڑھتے اور سجدہ کرتے ہیں، تیری ہی طرف دوڑتے اور لپکتے ہیں، تیری رحمت کی امید رکھتے ہیں اور تیرے عذاب سے ڈرتے ہیں، بے شک تیرا عذاب کافروں کو پہنچنے والا ہے۔',
+    reference: 'Musannaf Ibn Abi Shaybah',
+  },
 ];
 
 export const DHIKR_PRESETS: DhikrPreset[] = [

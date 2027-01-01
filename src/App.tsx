@@ -1073,6 +1073,18 @@ export default function App() {
                       114 Surahs
                     </a>
                   </li>
+                  {([
+                    [36, 'Surah Yaseen', '/surah/36-ya-sin'],
+                    [67, 'Surah Al-Mulk', '/surah/67-al-mulk'],
+                    [18, 'Surah Al-Kahf', '/surah/18-al-kahf'],
+                    [55, 'Surah Ar-Rahman', '/surah/55-ar-rahman'],
+                  ] as const).map(([num, label, href]) => (
+                    <li key={num}>
+                      <a href={href} onClick={(e) => { e.preventDefault(); handleOpenSurah(num, 1); }} className="hover:text-[#14532D] dark:hover:text-[#34D399]">
+                        {label}
+                      </a>
+                    </li>
+                  ))}
                   <li>
                     <a href="/juz" onClick={(e) => { e.preventDefault(); handleNavigate('juz'); }} className="hover:text-[#14532D] dark:hover:text-[#34D399]">
                       30 Juz (Paras)

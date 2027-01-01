@@ -790,7 +790,7 @@ export function buildSeoForRoute(
         return {
           title: `Dua ${dua.occasion} — Arabic, English & Urdu (${dua.reference}) | Al-Hidayah`,
           description: desc,
-          keywords: `dua ${dua.occasion.toLowerCase()}, masnoon dua ${dua.occasion.toLowerCase()}, ${dua.reference.toLowerCase()}, islamic dua urdu`,
+          keywords: `dua ${dua.occasion.toLowerCase()}, masnoon dua ${dua.occasion.toLowerCase()}, ${dua.reference.toLowerCase()}, islamic dua urdu${dua.id === 'dua-qunoot' ? ', dua e qunoot, dua qunoot urdu translation, dua e qunoot roman, witr ki dua, allahumma inna nasta inuka' : ''}`,
           canonicalPath: dPath,
           ogType: 'article',
           robots: 'index, follow',

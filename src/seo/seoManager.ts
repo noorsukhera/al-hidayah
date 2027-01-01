@@ -47,7 +47,7 @@ export interface SeoPayload {
 }
 
 const SITE_NAME = 'Al-Hidayah';
-const OG_IMAGE_PATH = '/src/assets/images/hero_quran_sanctuary_1797767938675.jpg';
+const OG_IMAGE_PATH = '/og-image.jpg';
 
 // Common spellings people actually search (global: English, Roman Urdu, Urdu intent)
 const SURAH_SEARCH_ALIASES: Record<number, string> = {

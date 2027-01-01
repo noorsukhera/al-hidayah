@@ -49,6 +49,23 @@ export interface SeoPayload {
 const SITE_NAME = 'Al-Hidayah';
 const OG_IMAGE_PATH = '/src/assets/images/hero_quran_sanctuary_1797767938675.jpg';
 
+// Common spellings people actually search (global: English, Roman Urdu, Urdu intent)
+const SURAH_SEARCH_ALIASES: Record<number, string> = {
+  1: 'surah fatiha, alhamdu',
+  2: 'surah baqarah, ayatul kursi, last 2 ayat of surah baqarah',
+  18: 'surah kahaf, surah al kahf friday',
+  19: 'surah maryam',
+  36: 'surah yaseen, yaseen sharif, surah yasin, surah yaseen mp3, surah yaseen pdf',
+  55: 'surah rahman, surah rehman, surah ar rahman mp3',
+  56: 'surah waqiah, surah waqia',
+  67: 'surah mulk mp3, surah al mulk before sleeping',
+  73: 'surah muzammil',
+  78: 'surah naba, amma yatasa aloon',
+  112: 'surah ikhlas, qul huwallah',
+  113: 'surah falaq',
+  114: 'surah naas, surah an nas',
+};
+
 function trimDesc(text: string, max = 160): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
@@ -172,9 +189,9 @@ export function buildSeoForRoute(
     return {
       title: 'Al-Hidayah — Quran, Hadith, Duas, 99 Names & Islamic Guide',
       description:
-        'Read the complete Holy Quran (114 Surahs, 30 Juz) in Arabic, English & Urdu with MP3 recitations, 8 Hadith books, 30 life solutions, 99 Names, Masnoon Duas & calculators.',
+        'Read the Holy Quran online — all 114 Surahs & 30 Juz in Arabic with English & Urdu translation (tarjuma), listen to MP3 recitation by 8 Qaris, plus Hadith, Duas & 99 Names.',
       keywords:
-        'holy quran online, quran english urdu translation, quran mp3 qari, sahih bukhari urdu, 99 names of allah audio, masnoon duas, ushr zakat calculator, prayer times',
+        'quran read online, surah yaseen, surah yaseen mp3, surah mulk, surah kahf, quran with urdu translation, quran english translation, quran mp3, sahih bukhari urdu, 99 names of allah, masnoon duas, dua qunoot, zakat calculator, prayer times',
       canonicalPath: '/',
       ogType: 'website',
       robots: 'index, follow',
@@ -252,12 +269,12 @@ export function buildSeoForRoute(
     }
 
     const desc = trimDesc(
-      `Read and listen to Surah ${surah.englishName} (${surah.name}, "${surah.englishNameTranslation}") — ${surah.numberOfAyahs} ${surah.revelationType} ayahs with Arabic, English & Urdu translations and MP3 audio.`
+      `Read Surah ${surah.englishName} (${surah.name}) online with English & Urdu translation (tarjuma) and listen to MP3 recitation — ${surah.numberOfAyahs} ayahs, ${surah.revelationType} surah (${surah.englishNameTranslation}).`
     );
     return {
-      title: `Surah ${surah.englishName} (${surah.name}) — Read, Listen & Translation | Al-Hidayah`,
+      title: `Surah ${surah.englishName} — Read Online, MP3 & Urdu/English Translation | Al-Hidayah`,
       description: desc,
-      keywords: `surah ${surah.englishName.toLowerCase()}, surah ${surah.number}, ${surah.name}, ${surah.englishNameTranslation.toLowerCase()}, ${surah.englishName.toLowerCase()} urdu translation, ${surah.englishName.toLowerCase()} mp3`,
+      keywords: `surah ${surah.englishName.toLowerCase()}, surah ${surah.englishName.toLowerCase()} read online, surah ${surah.englishName.toLowerCase()} mp3, surah ${surah.englishName.toLowerCase()} with translation, surah ${surah.englishName.toLowerCase()} urdu tarjuma, surah ${surah.number}, ${surah.name}${SURAH_SEARCH_ALIASES[surah.number] ? `, ${SURAH_SEARCH_ALIASES[surah.number]}` : ''}`,
       canonicalPath: getSurahPath(surah.number),
       ogType: 'article',
       robots: 'index, follow',
@@ -300,7 +317,7 @@ export function buildSeoForRoute(
       `Read and listen to Juz (Para) ${juz.number} — ${juz.englishName} (${juz.arabicName}), from Surah ${startSurah.englishName} ${juz.startSurah}:${juz.startAyah} to ${endSurah.englishName} ${juz.endSurah}:${juz.endAyah} in Arabic, English & Urdu.`
     );
     return {
-      title: `Juz ${juz.number} (Para ${juz.number}) — ${juz.englishName} | Al-Hidayah`,
+      title: `Juz ${juz.number} (Para ${juz.number}) ${juz.englishName} — Read Online & Translation | Al-Hidayah`,
       description: desc,
       keywords: `juz ${juz.number}, para ${juz.number}, ${juz.englishName.toLowerCase()}, ${juz.arabicName}, quran para ${juz.number} read online urdu`,
       canonicalPath: getJuzPath(juz.number),
@@ -701,10 +718,10 @@ export function buildSeoForRoute(
       }
 
       return {
-        title: '99 Names of Allah (Asma-ul-Husna) — Qari Audio & Urdu Meanings | Al-Hidayah',
+        title: '99 Names of Allah with Meaning — Asma ul Husna, Urdu & MP3 | Al-Hidayah',
         description:
           'Listen to all 99 Names of Allah (Asma-ul-Husna) in synchronized real Qari recitation with Arabic calligraphy, English & Urdu meanings, and live timestamp tracking.',
-        keywords: '99 names of allah, asma ul husna audio qari, 99 names with urdu meaning, ar rahman ar raheem mp3',
+        keywords: '99 names of allah, 99 names of allah with meaning, asma ul husna, 99 names of allah urdu, 99 names of allah mp3, ar rahman ar raheem',
         canonicalPath: '/99-names',
         ogType: 'website',
         robots: 'index, follow',
@@ -800,7 +817,7 @@ export function buildSeoForRoute(
     }
 
     return {
-      title: `${MASNOON_DUAS.length} Authentic Masnoon Duas — Arabic, English & Urdu | Al-Hidayah`,
+      title: `Masnoon Duas — Arabic, Roman, English & Urdu Translation | Al-Hidayah`,
       description:
         'Read authentic daily Masnoon Duas with Hadith & Quran references in Arabic, transliteration, English, and Urdu: waking up, sleeping, travel, healing, debt & forgiveness.',
       keywords: 'masnoon duas, daily islamic duas urdu english, sayyidul istighfar, dua yunus, dua for anxiety healing travel',
@@ -874,7 +891,7 @@ export function buildSeoForRoute(
   // 9. PRAYER TIMES & RAK'AH GUIDE
   if (state.activeView === 'prayer') {
     return {
-      title: 'Live Prayer Times & Complete Salah Rak’ah Summary (incl. Nawafil) | Al-Hidayah',
+      title: 'Prayer Times Today — Namaz Timings & Salah Rak’ah Chart | Al-Hidayah',
       description:
         'Check accurate Fajr, Dhuhr, Asr, Maghrib & Isha prayer times for any city worldwide, plus the complete Salah Rak’ah chart including Sunnah, Fard, Nafl (Nawafil) & Witr.',
       keywords: 'prayer times today, namaz timings, salah rakah chart with nawafil, fajr dhuhr asr maghrib isha witr rakats',
@@ -989,7 +1006,7 @@ export function buildSeoForRoute(
   // 12. AUDIO HUB
   if (state.activeView === 'audio') {
     return {
-      title: 'Holy Quran MP3 Audio Hub — 8 World-Famous Qaris | Al-Hidayah',
+      title: 'Quran MP3 — Listen to All 114 Surahs Online (8 Qaris) | Al-Hidayah',
       description:
         'Stream full Surah MP3 recitations of all 114 Surahs by Mishary Alafasy, Abdul Basit, Sudais, Shuraim, Husary, Minshawi, Maher Al-Muaiqly, and Saad Al-Ghamdi.',
       keywords: 'quran mp3 download, qari mishary alafasy, abdul basit, sudais, complete 114 surah audio',

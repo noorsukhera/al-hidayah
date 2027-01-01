@@ -77,6 +77,7 @@ const states: RouteState[] = [
   { ...base, activeView: 'hadith', hadithTab: 'books' },
   { ...base, activeView: 'essentials', essentialsTab: 'names' },
   { ...base, activeView: 'essentials', essentialsTab: 'duas' },
+  { ...base, activeView: 'essentials', essentialsTab: 'duas', duaId: 'dua-qunoot' },
   { ...base, activeView: 'essentials', essentialsTab: 'tasbih' },
   { ...base, activeView: 'prayer' },
   { ...base, activeView: 'calendar', calendarTab: 'calendar' },

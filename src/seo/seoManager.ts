@@ -788,9 +788,9 @@ export function buildSeoForRoute(
           `Dua ${dua.occasion} (${dua.reference}): "${dua.english}" — Arabic, transliteration, English & Urdu translation.`
         );
         return {
-          title: dua.id === 'dua-qunoot' ? 'Dua Qunoot — Witr Ki Dua with Urdu Translation & Roman | Al-Hidayah' : `Dua ${dua.occasion} — Arabic, English & Urdu (${dua.reference}) | Al-Hidayah`,
+          title: dua.id === 'ayat-ul-kursi' ? 'Ayat ul Kursi with Urdu Translation — Read Online (Surah Al-Baqarah 2:255) | Al-Hidayah' : dua.id === 'dua-qunoot' ? 'Dua Qunoot — Witr Ki Dua with Urdu Translation & Roman | Al-Hidayah' : `Dua ${dua.occasion} — Arabic, English & Urdu (${dua.reference}) | Al-Hidayah`,
           description: desc,
-          keywords: `dua ${dua.occasion.toLowerCase()}, masnoon dua ${dua.occasion.toLowerCase()}, ${dua.reference.toLowerCase()}, islamic dua urdu${dua.id === 'dua-qunoot' ? ', dua e qunoot, dua qunoot urdu translation, dua e qunoot roman, witr ki dua, allahumma inna nasta inuka' : ''}`,
+          keywords: `dua ${dua.occasion.toLowerCase()}, masnoon dua ${dua.occasion.toLowerCase()}, ${dua.reference.toLowerCase()}, islamic dua urdu${dua.id === 'dua-qunoot' ? ', dua e qunoot, dua qunoot urdu translation, dua e qunoot roman, witr ki dua, allahumma inna nasta inuka' : dua.id === 'ayat-ul-kursi' ? ', ayat ul kursi, ayatul kursi urdu translation, ayat ul kursi in roman urdu, ayat al kursi read online, آیت الکرسی اردو ترجمہ' : ''}`,
           canonicalPath: dPath,
           ogType: 'article',
           robots: 'index, follow',

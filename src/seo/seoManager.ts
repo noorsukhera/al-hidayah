@@ -53,12 +53,12 @@ const OG_IMAGE_PATH = '/og-image.jpg';
 const SURAH_SEARCH_ALIASES: Record<number, string> = {
   1: 'surah fatiha, alhamdu',
   2: 'surah baqarah, ayatul kursi, last 2 ayat of surah baqarah',
-  18: 'surah kahaf, surah al kahf friday',
+  18: 'surah kahaf, surah al kahf friday, surah al kahf read online urdu translation, surah kahf urdu tarjuma',
   19: 'surah maryam',
   36: 'surah yaseen, yaseen sharif, surah yasin, surah yaseen mp3, surah yaseen pdf',
   55: 'surah rahman, surah rehman, surah ar rahman mp3',
   56: 'surah waqiah, surah waqia',
-  67: 'surah mulk mp3, surah al mulk before sleeping',
+  67: 'surah mulk mp3, surah al mulk before sleeping, surah al mulk read online urdu translation, surah mulk mp3 download, surah mulk urdu tarjuma',
   73: 'surah muzammil',
   78: 'surah naba, amma yatasa aloon',
   112: 'surah ikhlas, qul huwallah',
@@ -272,7 +272,7 @@ export function buildSeoForRoute(
       `Read Surah ${surah.englishName} (${surah.name}) online with English & Urdu translation (tarjuma) and listen to MP3 recitation — ${surah.numberOfAyahs} ayahs, ${surah.revelationType} surah (${surah.englishNameTranslation}).`
     );
     return {
-      title: `Surah ${surah.englishName} — Read Online, MP3 & Urdu/English Translation | Al-Hidayah`,
+      title: `Surah ${surah.englishName} Read Online with Urdu Translation & MP3 | Al-Hidayah`,
       description: desc,
       keywords: `surah ${surah.englishName.toLowerCase()}, surah ${surah.englishName.toLowerCase()} read online, surah ${surah.englishName.toLowerCase()} mp3, surah ${surah.englishName.toLowerCase()} with translation, surah ${surah.englishName.toLowerCase()} urdu tarjuma, surah ${surah.number}, ${surah.name}${SURAH_SEARCH_ALIASES[surah.number] ? `, ${SURAH_SEARCH_ALIASES[surah.number]}` : ''}`,
       canonicalPath: getSurahPath(surah.number),
@@ -718,10 +718,10 @@ export function buildSeoForRoute(
       }
 
       return {
-        title: '99 Names of Allah with Meaning — Asma ul Husna, Urdu & MP3 | Al-Hidayah',
+        title: '99 Names of Allah with Meaning in Urdu — اللہ کے 99 نام | Al-Hidayah',
         description:
-          'Listen to all 99 Names of Allah (Asma-ul-Husna) in synchronized real Qari recitation with Arabic calligraphy, English & Urdu meanings, and live timestamp tracking.',
-        keywords: '99 names of allah, 99 names of allah with meaning, asma ul husna, 99 names of allah urdu, 99 names of allah mp3, ar rahman ar raheem',
+          'Read all 99 Names of Allah (Asma ul Husna) with meaning in Urdu and English — اللہ کے 99 نام اردو معنی کے ساتھ — with Arabic calligraphy and Qari MP3 recitation.',
+        keywords: '99 names of allah, 99 names of allah with meaning, asma ul husna, 99 names of allah urdu, 99 names of allah mp3, ar rahman ar raheem, 99 names of allah with meaning in urdu, اللہ کے 99 نام اردو معنی کے ساتھ, allah ke 99 naam urdu meaning',
         canonicalPath: '/99-names',
         ogType: 'website',
         robots: 'index, follow',
